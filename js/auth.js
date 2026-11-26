@@ -67,10 +67,10 @@ function updateNavAuthState() {
       const displayName = user.name || user.full_name || 'بەکارهێنەر';
       authContainer.innerHTML = `
         <div class="nav-auth-group">
-          <span class="nav-user-pill" title="${displayName}">
+          <a href="account.html" class="nav-user-pill" title="پەنەڵی هەژمارەکەم — گۆڕینی ناو و ئیمەیڵ">
             <span aria-hidden="true">👤</span>
             <span class="nav-user-name">${displayName}</span>
-          </span>
+          </a>
           <button type="button" class="btn btn-outline nav-logout-btn" style="padding:0.3rem 0.8rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
         </div>
       `;

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KORDO Brand | پەنەڵی هەژمارەکەم</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .account-page {
+      min-height: 78vh;
+      padding: 2.5rem 0 4rem;
+      background: radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 65%);
+    }
+    .account-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .account-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      box-shadow: var(--card-shadow);
+    }
+    .account-identity {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .account-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      color: #0b0f19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .account-meta h1 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 0.2rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .account-meta p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+      word-break: break-all;
+    }
+    .account-role-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-400);
+    }
+    .account-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .account-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.85rem;
+      box-shadow: var(--card-shadow);
+    }
+    .account-section-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--gold-400);
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .account-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .account-grid .full-span {
+      grid-column: 1 / -1;
+    }
+    .account-divider {
+      border: none;
+      border-top: 1px dashed var(--border-color);
+      margin: 1.65rem 0 1.4rem;
+    }
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-input-wrap .form-control {
+      padding-inline-end: 2.75rem;
+    }
+    .pw-toggle-btn {
+      position: absolute;
+      inset-inline-end: 0.7rem;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 0.2rem;
+    }
+    .account-form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 640px) {
+      .account-page {
+        padding: 1.5rem 0 3rem;
+      }
+      .account-banner, .account-card {
+        padding: 1.25rem;
+      }
+      .account-grid {
+        grid-template-columns: 1fr;
+      }
+      .account-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 1.4rem;
+      }
+      .account-quick-actions {
+        width: 100%;
+      }
+      .account-quick-actions .btn {
+        flex: 1 1 auto;
+        font-size: 0.82rem;
+        padding: 0.55rem 0.9rem;
+      }
+      .account-form-footer .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-icon">K</div>
+        <span class="brand-text" data-i18n="brandName">کووردۆ</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link" data-i18n="navHome">سەرەکی</a>
+        <a href="products.html" class="nav-link" data-i18n="navProducts">بەرهەمەکان</a>
+        <a href="about.html" class="nav-link" data-i18n="navAbout">دەربارەی براند</a>
+        <a href="about.html#contact-section" class="nav-link" data-i18n="navContact">پەیوەندی و سکاڵا</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-dropdown">
+          <button type="button" class="ctrl-btn lang-btn" id="langToggle" title="Change Language">
+            <span id="currentLangText">کوردی</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button type="button" class="lang-option active" data-lang="ku">کوردی (سۆرانی)</button>
+            <button type="button" class="lang-option" data-lang="en">English (US)</button>
+            <button type="button" class="lang-option" data-lang="ar">العربية (عراقي)</button>
+          </div>
+        </div>
+
+        <button type="button" class="ctrl-btn" id="themeToggle" title="Toggle Theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <a href="cart.html" class="ctrl-btn" title="View Cart">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+        </a>
+
+        <div id="navAuthContainer"></div>
+
+        <button type="button" class="ctrl-btn menu-toggle" id="menuToggle" title="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="account-page">
+    <div class="container account-shell">
+
+      <!-- Guest Notice (shown if not logged in) -->
+      <div id="accountGuestState" class="account-card" style="display:none; text-align:center; padding:3rem 1.5rem;">
+        <div style="font-size:3rem; margin-bottom:0.85rem;">👤</div>
+        <h2 id="guestTitle" style="font-size:1.45rem; font-weight:900; margin-bottom:0.6rem;">سەرەتا بچۆ ناو هەژمارەکەت</h2>
+        <p id="guestSubtitle" style="color:var(--text-secondary); margin-bottom:1.5rem;">بۆ بینین و گۆڕینی ناو و ئیمەیڵ و زانیارییەکانت، تکایە بچۆ ژوورەوە.</p>
+        <a href="login.html" id="guestLoginBtn" class="btn btn-primary">چوونەژوورەوە / خۆتۆمارکردن</a>
+      </div>
+
+      <!-- Account Profile Panel -->
+      <div id="accountContentState" style="display:none;">
+        <div class="account-banner">
+          <div class="account-identity">
+            <div class="account-avatar" id="accountAvatarLetter">K</div>
+            <div class="account-meta">
+              <h1 id="accountHeaderName">بەکارهێنەر</h1>
+              <p id="accountHeaderEmail" dir="ltr" style="text-align:start;">-</p>
+              <span class="account-role-tag" id="accountRoleBadge">👤 کڕیار</span>
+              <span id="accountCreatedBadge" style="font-size:0.75rem; color:var(--text-muted); margin-inline-start:0.5rem;"></span>
+            </div>
+          </div>
+          <div class="account-quick-actions">
+            <a href="cart.html#track-orders" id="myOrdersBtn" class="btn btn-outline" style="padding:0.55rem 1rem; font-size:0.85rem;">📦 داواکارییەکانم</a>
+            <a href="admin.html" id="roleDashBtn" class="btn btn-primary" style="display:none; padding:0.55rem 1rem; font-size:0.85rem;">پانێڵ</a>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <form id="accountEditForm" onsubmit="handleSaveAccountProfile(event)">
+            <div class="account-section-title" id="profileSecTitle">⚙️ زانیارییە کەسییەکانم</div>
+            <div class="account-grid">
+              <div class="form-group full-span">
+                <label class="form-label" for="accFullName" id="lblAccName">ناوی تەواو:</label>
+                <input type="text" id="accFullName" class="form-control" required minlength="2" placeholder="ناوی تەواوت بنووسە...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="accEmail" id="lblAccEmail">ئیمەیڵ:</label>
+                <input type="email" id="accEmail" class="form-control" dir="ltr" required placeholder="name@example.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="accPhone" id="lblAccPhone">ژمارەی مۆبایل:</label>
+                <input type="tel" id="accPhone" class="form-control" dir="ltr" placeholder="0750 123 4567">
+              </div>
+            </div>
+
+            <hr class="account-divider">
+
+            <div class="account-section-title" id="passwordSecTitle">🔒 گۆڕینی وشەی نهێنی (ئارەزوومەندانە)</div>
+            <p id="passwordSecHint" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem;">
+              ئەگەر نەتەوێت وشەی نهێنی بگۆڕیت، ئەم خانانە بە بەتاڵی بهێڵەرەوە.
+            </p>
+            <div class="account-grid">
+              <div class="form-group full-span">
+                <label class="form-label" for="accCurrentPass" id="lblAccCurrPass">وشەی نهێنی ئێستا:</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="accCurrentPass" class="form-control" placeholder="••••••••">
+                  <button type="button" class="pw-toggle-btn" onclick="toggleAccountPass('accCurrentPass', this)">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="accNewPass" id="lblAccNewPass">وشەی نهێنی نوێ:</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="accNewPass" class="form-control" placeholder="••••••••">
+                  <button type="button" class="pw-toggle-btn" onclick="toggleAccountPass('accNewPass', this)">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="accConfirmPass" id="lblAccConfirmPass">دووبارە نووسینەوەی وشەی نهێنی:</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="accConfirmPass" class="form-control" placeholder="••••••••">
+                  <button type="button" class="pw-toggle-btn" onclick="toggleAccountPass('accConfirmPass', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="account-form-footer">
+              <button type="submit" id="saveAccountBtn" class="btn btn-primary">
+                پاشەکەوتکردنی گۆڕانکارییەکان ✓
+              </button>
+              <button type="button" id="logoutAccountBtn" class="btn btn-outline" style="color:#ef4444; border-color:rgba(239,68,68,0.45);" onclick="logoutUser()">
+                دەرچوون لە هەژمار 🚪
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p data-i18n="rights">سەرجەم مافەکانی پارێزراوە بۆ کووردۆ براند © 2026</p>
+      <div class="dev-credit-row">
+        <span class="dev-line"></span>
+        <a href="tel:+9647505013736" class="dev-pill" title="پەیوەندی لەگەڵ گەشەپێدەر">
+          <span class="dev-pill-icon">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </span>
+          <span>درووستکردنی لەلایەن</span>
+          <strong class="dev-name">محمد دیڤلۆپەر</strong>
+          <span class="dev-sep">•</span>
+          <span class="dev-phone" dir="ltr">07505013736</span>
+        </a>
+        <span class="dev-line"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const ACCOUNT_I18N = {
+      ku: {
+        pageTitle: "پەنەڵی هەژمارەکەم",
+        guestTitle: "سەرەتا بچۆ ناو هەژمارەکەت",
+        guestSubtitle: "بۆ بینین و گۆڕینی ناو و ئیمەیڵ و زانیارییەکانت، تکایە بچۆ ژوورەوە.",
+        guestLoginBtn: "چوونەژوورەوە / خۆتۆمارکردن",
+        myOrdersBtn: "📦 داواکارییەکانم",
+        profileSecTitle: "⚙️ زانیارییە کەسییەکانم",
+        lblAccName: "ناوی تەواو:",
+        lblAccEmail: "ئیمەیڵ:",
+        lblAccPhone: "ژمارەی مۆبایل:",
+        passwordSecTitle: "🔒 گۆڕینی وشەی نهێنی (ئارەزوومەندانە)",
+        passwordSecHint: "ئەگەر نەتەوێت وشەی نهێنی بگۆڕیت، ئەم خانانە بە بەتاڵی بهێڵەرەوە.",
+        lblAccCurrPass: "وشەی نهێنی ئێستا:",
+        lblAccNewPass: "وشەی نهێنی نوێ:",
+        lblAccConfirmPass: "دووبارە نووسینەوەی وشەی نهێنی:",
+        saveBtn: "پاشەکەوتکردنی گۆڕانکارییەکان ✓",
+        logoutBtn: "دەرچوون لە هەژمار 🚪",
+        roleCustomer: "👤 کڕیار",
+        roleAdmin: "🔐 ئادمین",
+        roleManager: "👑 بەڕێوەبەر"
+      },
+      ar: {
+        pageTitle: "لوحة حسابي",
+        guestTitle: "قم بتسجيل الدخول أولاً",
+        guestSubtitle: "لعرض وتعديل اسمك وبريدك الإلكتروني ومعلوماتك، يرجى تسجيل الدخول.",
+        guestLoginBtn: "تسجيل الدخول / إنشاء حساب",
+        myOrdersBtn: "📦 طلباتي",
+        profileSecTitle: "⚙️ معلوماتي الشخصية",
+        lblAccName: "الاسم الكامل:",
+        lblAccEmail: "البريد الإلكتروني:",
+        lblAccPhone: "رقم الهاتف:",
+        passwordSecTitle: "🔒 تغيير كلمة المرور (اختياري)",
+        passwordSecHint: "إذا لم ترغب بتغيير كلمة المرور، اترك هذه الحقول فارغة.",
+        lblAccCurrPass: "كلمة المرور الحالية:",
+        lblAccNewPass: "كلمة المرور الجديدة:",
+        lblAccConfirmPass: "تأكيد كلمة المرور الجديدة:",
+        saveBtn: "حفظ التغييرات ✓",
+        logoutBtn: "تسجيل الخروج 🚪",
+        roleCustomer: "👤 عميل",
+        roleAdmin: "🔐 مدير المتجر",
+        roleManager: "👑 المدير العام"
+      },
+      en: {
+        pageTitle: "My Account Panel",
+        guestTitle: "Please Sign In First",
+        guestSubtitle: "Sign in to view and edit your name, email address, and profile details.",
+        guestLoginBtn: "Sign In / Register",
+        myOrdersBtn: "📦 My Orders",
+        profileSecTitle: "⚙️ Profile Details",
+        lblAccName: "Full Name:",
+        lblAccEmail: "Email Address:",
+        lblAccPhone: "Phone Number:",
+        passwordSecTitle: "🔒 Change Password (Optional)",
+        passwordSecHint: "Leave these fields blank if you do not want to change your password.",
+        lblAccCurrPass: "Current Password:",
+        lblAccNewPass: "New Password:",
+        lblAccConfirmPass: "Confirm New Password:",
+        saveBtn: "Save Changes ✓",
+        logoutBtn: "Sign Out 🚪",
+        roleCustomer: "👤 Customer",
+        roleAdmin: "🔐 Store Admin",
+        roleManager: "👑 General Manager"
+      }
+    };
+
+    function applyAccountLanguage() {
+      const lang = localStorage.getItem('kurdo_lang') || 'ku';
+      const dict = ACCOUNT_I18N[lang] || ACCOUNT_I18N.ku;
+      document.title = `KORDO Brand | ${dict.pageTitle}`;
+
+      const map = {
+        guestTitle: dict.guestTitle,
+        guestSubtitle: dict.guestSubtitle,
+        guestLoginBtn: dict.guestLoginBtn,
+        myOrdersBtn: dict.myOrdersBtn,
+        profileSecTitle: dict.profileSecTitle,
+        lblAccName: dict.lblAccName,
+        lblAccEmail: dict.lblAccEmail,
+        lblAccPhone: dict.lblAccPhone,
+        passwordSecTitle: dict.passwordSecTitle,
+        passwordSecHint: dict.passwordSecHint,
+        lblAccCurrPass: dict.lblAccCurrPass,
+        lblAccNewPass: dict.lblAccNewPass,
+        lblAccConfirmPass: dict.lblAccConfirmPass,
+        saveAccountBtn: dict.saveBtn,
+        logoutAccountBtn: dict.logoutBtn
+      };
+      Object.entries(map).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      renderAccountProfileHeader();
+    }
+
+    function toggleAccountPass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (btn) btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        if (btn) btn.textContent = '👁️';
+      }
+    }
+
+    function renderAccountProfileHeader() {
+      const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      if (!user) return;
+      const lang = localStorage.getItem('kurdo_lang') || 'ku';
+      const dict = ACCOUNT_I18N[lang] || ACCOUNT_I18N.ku;
+
+      const name = user.full_name || user.name || 'بەکارهێنەر';
+      const email = user.email || '';
+      const role = user.role || 'customer';
+
+      const avatar = document.getElementById('accountAvatarLetter');
+      const headerName = document.getElementById('accountHeaderName');
+      const headerEmail = document.getElementById('accountHeaderEmail');
+      const roleBadge = document.getElementById('accountRoleBadge');
+      const createdBadge = document.getElementById('accountCreatedBadge');
+      const roleDashBtn = document.getElementById('roleDashBtn');
+
+      if (avatar) avatar.textContent = name.trim().charAt(0).toUpperCase() || 'K';
+      if (headerName) headerName.textContent = name;
+      if (headerEmail) headerEmail.textContent = email || user.phone || '-';
+      if (roleBadge) {
+        roleBadge.textContent = role === 'manager' ? dict.roleManager : (role === 'admin' ? dict.roleAdmin : dict.roleCustomer);
+      }
+      if (createdBadge && user.created_at) {
+        createdBadge.textContent = typeof formatOrderDateTimeText === 'function' ? formatOrderDateTimeText(user.created_at) : '';
+      }
+      if (roleDashBtn) {
+        if (role === 'manager') {
+          roleDashBtn.href = 'manager.html';
+          roleDashBtn.textContent = dict.roleManager;
+          roleDashBtn.style.display = 'inline-flex';
+        } else if (role === 'admin') {
+          roleDashBtn.href = 'admin.html';
+          roleDashBtn.textContent = dict.roleAdmin;
+          roleDashBtn.style.display = 'inline-flex';
+        } else {
+          roleDashBtn.style.display = 'none';
+        }
+      }
+    }
+
+    function populateAccountForm(user) {
+      if (!user) return;
+      const nameEl = document.getElementById('accFullName');
+      const emailEl = document.getElementById('accEmail');
+      const phoneEl = document.getElementById('accPhone');
+      if (nameEl) nameEl.value = user.full_name || user.name || '';
+      if (emailEl) emailEl.value = user.email || '';
+      if (phoneEl) phoneEl.value = user.phone || '';
+      renderAccountProfileHeader();
+    }
+
+    async function initAccountPage() {
+      const guestEl = document.getElementById('accountGuestState');
+      const contentEl = document.getElementById('accountContentState');
+      let user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+
+      if (!user) {
+        if (guestEl) guestEl.style.display = 'block';
+        if (contentEl) contentEl.style.display = 'none';
+        applyAccountLanguage();
+        return;
+      }
+
+      if (guestEl) guestEl.style.display = 'none';
+      if (contentEl) contentEl.style.display = 'block';
+      populateAccountForm(user);
+      applyAccountLanguage();
+
+      // Sync latest data from cloud database if available
+      try {
+        const qs = new URLSearchParams();
+        if (user.id) qs.set('id', user.id);
+        if (user.email) qs.set('email', user.email);
+        const res = await fetch(`/api/account?${qs.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.user) {
+            user = data.user;
+            setCurrentUser(user);
+            populateAccountForm(user);
+          }
+        }
+      } catch (err) {}
+    }
+
+    async function handleSaveAccountProfile(e) {
+      e.preventDefault();
+      const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const full_name = document.getElementById('accFullName').value.trim();
+      const email = document.getElementById('accEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('accPhone').value.trim();
+      const current_password = document.getElementById('accCurrentPass').value;
+      const new_password = document.getElementById('accNewPass').value;
+      const confirm_password = document.getElementById('accConfirmPass').value;
+
+      if (full_name.length < 2) {
+        alert("تکایە ناوی تەواو بنووسە.");
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        alert("تکایە ئیمەیڵێکی درووست بنووسە.");
+        return;
+      }
+      if (new_password || confirm_password) {
+        if (new_password.length < 6) {
+          alert("وشەی نهێنی نوێ دەبێت بەلایەنی کەم ٦ پیت یان ژمارە بێت.");
+          return;
+        }
+        if (new_password !== confirm_password) {
+          alert("وشەی نهێنی نوێ و دووبارە نووسینەوەکەی یەک ناگرنەوە!");
+          return;
+        }
+        if (!current_password) {
+          alert("بۆ گۆڕینی وشەی نهێنی، تکایە سەرەتا وشەی نهێنی ئێستا بنووسە.");
+          return;
+        }
+      }
+
+      const saveBtn = document.getElementById('saveAccountBtn');
+      const prevEmail = (user.email || '').toLowerCase();
+      if (saveBtn) saveBtn.disabled = true;
+
+      let updatedUser = null;
+      let serverOffline = false;
+      try {
+        const res = await fetch('/api/account', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: user.id || 0,
+            current_email: prevEmail,
+            full_name,
+            email,
+            phone,
+            current_password,
+            new_password
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.user) {
+          updatedUser = data.user;
+        } else if (res.status !== 404) {
+          if (saveBtn) saveBtn.disabled = false;
+          alert(data.message || "نەتوانرا زانیارییەکان نوێ بکرێنەوە!");
+          return;
+        } else {
+          // User existed only in local cache — sync cleanly via register if offline-created earlier
+          serverOffline = true;
+        }
+      } catch (err) {
+        serverOffline = true;
+      }
+
+      if (serverOffline) {
+        try {
+          const list = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+          const idx = list.findIndex(u => Number(u.id) === Number(user.id) || (u.email && prevEmail && u.email.toLowerCase() === prevEmail));
+          if (new_password && idx > -1 && list[idx].password && list[idx].password !== current_password) {
+            if (saveBtn) saveBtn.disabled = false;
+            alert("وشەی نهێنی ئێستا هەڵەیە!");
+            return;
+          }
+          updatedUser = {
+            ...user,
+            full_name,
+            name: full_name,
+            email,
+            phone
+          };
+          if (idx > -1) {
+            list[idx] = {
+              ...list[idx],
+              ...updatedUser,
+              password: new_password || list[idx].password
+            };
+            localStorage.setItem('kordo_registered_users', JSON.stringify(list));
+          }
+        } catch (err) {}
+      }
+
+      if (updatedUser) {
+        // Sync updated user session & local cache
+        setCurrentUser(updatedUser);
+        try {
+          const list = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+          const idx = list.findIndex(u => Number(u.id) === Number(updatedUser.id) || (u.email && prevEmail && u.email.toLowerCase() === prevEmail));
+          if (idx > -1) {
+            list[idx] = {
+              ...list[idx],
+              ...updatedUser,
+              password: new_password || list[idx].password
+            };
+            localStorage.setItem('kordo_registered_users', JSON.stringify(list));
+          }
+        } catch (err) {}
+        populateAccountForm(updatedUser);
+      }
+
+      document.getElementById('accCurrentPass').value = '';
+      document.getElementById('accNewPass').value = '';
+      document.getElementById('accConfirmPass').value = '';
+      if (saveBtn) saveBtn.disabled = false;
+
+      if (typeof showToast === 'function') {
+        showToast("زانیاری هەژمارەکەت بە سەرکەوتوویی نوێ کرایەوە ✓", "✓");
+      } else {
+        alert("زانیاری هەژمارەکەت بە سەرکەوتوویی نوێ کرایەوە ✓");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initAccountPage();
+      document.querySelectorAll('.lang-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          setTimeout(applyAccountLanguage, 50);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

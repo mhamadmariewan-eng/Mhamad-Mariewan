@@ -273,21 +273,8 @@
         return;
       }
 
-      // 3. Customer Authentication via LocalStorage Registered Users
-      const registeredUsers = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
-      const foundUser = registeredUsers.find(u => 
-        (u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase()) && 
-        u.password === password
-      );
-
-      if (foundUser) {
-        setCurrentUser(foundUser);
-        showToast(`بەخێربێیت ${foundUser.full_name || foundUser.name}! چوونەژوورەوە سەرکەوتوو بوو ✓`, "✓");
-        setTimeout(() => { window.location.href = 'index.html'; }, 700);
-        return;
-      }
-
-      // 4. Fallback check via Server API if running
+      // 3. Try Cloud Server API first so synced edits on other phones always work
+      let serverFailedNetwork = false;
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
@@ -295,13 +282,47 @@
           body: JSON.stringify({ identifier: rawIdentifier, password })
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success && data.user) {
+          if (data.adminToken) localStorage.setItem('kordo_admin_token', data.adminToken);
+          if (data.managerToken) localStorage.setItem('kordo_manager_token', data.managerToken);
           setCurrentUser(data.user);
+          try {
+            const list = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+            const idx = list.findIndex(u => Number(u.id) === Number(data.user.id) || (u.email && data.user.email && u.email.toLowerCase() === data.user.email.toLowerCase()));
+            const localCopy = { ...data.user, password };
+            if (idx > -1) list[idx] = { ...list[idx], ...localCopy };
+            else list.push(localCopy);
+            localStorage.setItem('kordo_registered_users', JSON.stringify(list));
+          } catch (syncErr) {}
           showToast(data.message, "✓");
+          const targetPage = data.user.role === 'manager' ? 'manager.html' : (data.user.role === 'admin' ? 'admin.html' : 'index.html');
+          setTimeout(() => { window.location.href = targetPage; }, 700);
+          return;
+        }
+        if (res.status === 401) {
+          alert(data.message || "ئیمەیڵ یان وشەی نهێنی هەڵەیە! تکایە دووبارە دڵنیا بەرەوە.");
+          return;
+        }
+      } catch (err) {
+        serverFailedNetwork = true;
+      }
+
+      // 4. LocalStorage fallback when offline (file:// preview)
+      if (serverFailedNetwork) {
+        const registeredUsers = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+        const foundUser = registeredUsers.find(u =>
+          ((u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase()) ||
+           (u.phone && cleanPhone(u.phone) === phoneClean)) &&
+          u.password === password
+        );
+
+        if (foundUser) {
+          setCurrentUser(foundUser);
+          showToast(`بەخێربێیت ${foundUser.full_name || foundUser.name}! چوونەژوورەوە سەرکەوتوو بوو ✓`, "✓");
           setTimeout(() => { window.location.href = 'index.html'; }, 700);
           return;
         }
-      } catch (err) {}
+      }
 
       alert("ئیمەیڵ یان وشەی نهێنی هەڵەیە! تکایە دووبارە دڵنیا بەرەوە یان خۆت تۆمار بکە.");
     }
@@ -310,7 +331,7 @@
     async function handleRegisterSubmit(e) {
       e.preventDefault();
       const fullName = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const password = document.getElementById('regPassword').value.trim();
 
       if (!fullName || !email || !password) {
@@ -319,42 +340,56 @@
       }
 
       let registeredUsers = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
-      
-      // Check if email already exists
-      if (registeredUsers.some(u => u.email && u.email.toLowerCase() === email.toLowerCase())) {
-        alert("ئەم ئیمەیڵە پێشتر تۆمارکراوە! دەتوانیت ڕاستەوخۆ بچیتە ژوورەوە.");
-        switchAuthTab('login');
-        return;
-      }
 
-      const newUser = {
-        id: Date.now(),
-        full_name: fullName,
-        name: fullName,
-        email: email,
-        password: password,
-        phone: '',
-        role: 'customer',
-        is_verified: 1,
-        created_at: (typeof formatLocalTimestamp === 'function') ? formatLocalTimestamp(new Date()) : new Date().toLocaleString()
-      };
-
-      registeredUsers.push(newUser);
-      localStorage.setItem('kordo_registered_users', JSON.stringify(registeredUsers));
-
-      // Try sending to server database if available
+      let finalUser = null;
+      let serverOffline = false;
       try {
-        fetch('/api/register', {
+        const res = await fetch('/api/register', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ fullName, email, password })
-        }).catch(() => {});
-      } catch(err) {}
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.user) {
+          finalUser = { ...data.user, password };
+        } else {
+          alert(data.message || "ئەم ئیمەیڵە پێشتر تۆمارکراوە! دەتوانیت ڕاستەوخۆ بچیتە ژوورەوە.");
+          switchAuthTab('login');
+          return;
+        }
+      } catch(err) {
+        serverOffline = true;
+      }
 
-      // Log user in immediately
-      setCurrentUser(newUser);
+      if (serverOffline) {
+        if (registeredUsers.some(u => u.email && u.email.toLowerCase() === email)) {
+          alert("ئەم ئیمەیڵە پێشتر تۆمارکراوە! دەتوانیت ڕاستەوخۆ بچیتە ژوورەوە.");
+          switchAuthTab('login');
+          return;
+        }
+        finalUser = {
+          id: Date.now(),
+          full_name: fullName,
+          name: fullName,
+          email: email,
+          password: password,
+          phone: '',
+          role: 'customer',
+          is_verified: 1,
+          created_at: (typeof formatLocalTimestamp === 'function') ? formatLocalTimestamp(new Date()) : new Date().toLocaleString()
+        };
+      }
+
+      registeredUsers = registeredUsers.filter(u => !u.email || u.email.toLowerCase() !== email);
+      registeredUsers.push(finalUser);
+      localStorage.setItem('kordo_registered_users', JSON.stringify(registeredUsers));
+
+      // Log user in immediately (don't keep plain password in kordo_user)
+      const sessionUser = { ...finalUser };
+      delete sessionUser.password;
+      setCurrentUser(sessionUser);
       showToast(`پیرۆزە ${fullName}! هەژمارەکەت بە سەرکەوتوویی دروستکرا 🎉`, "🎉");
-      setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+      setTimeout(() => { window.location.href = 'index.html'; }, 800);
     }
   </script>
 </body>
