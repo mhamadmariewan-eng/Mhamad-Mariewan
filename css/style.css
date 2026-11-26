@@ -147,6 +147,10 @@ html {
   scroll-behavior: smooth;
   font-size: 16px;
   font-family: Arial, Helvetica, sans-serif;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -155,10 +159,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.6;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   transition: background-color var(--transition-normal), color var(--transition-normal);
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+main, section, header, footer {
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Direction Specific adjustments */
@@ -500,6 +512,7 @@ button {
 
 .hero-stats {
   display: flex;
+  flex-wrap: wrap;
   gap: 2.5rem;
   padding-top: 2rem;
   border-top: 1px solid var(--border-color);
@@ -678,8 +691,19 @@ button {
 /* Product Cards Grid */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 2.5rem;
+}
+
+.hero-grid > *,
+.features-grid > *,
+.products-grid > *,
+.cart-layout > *,
+.footer-grid > *,
+.story-grid > *,
+.contact-cards-grid > *,
+.feedback-grid > * {
+  min-width: 0;
 }
 
 .product-card {
@@ -1711,9 +1735,50 @@ textarea.form-control {
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+  .nav-container {
+    height: 66px;
+    gap: 0.5rem;
+  }
+  .brand-logo {
+    gap: 0.45rem;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .brand-logo .logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+  .nav-controls {
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .ctrl-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .ctrl-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .lang-btn {
+    width: auto;
+    height: 36px;
+    padding: 0 0.65rem;
+    font-size: 0.78rem;
+  }
+  #navAuthContainer .btn {
+    padding: 0.28rem 0.55rem !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap;
+  }
   .nav-links {
     position: fixed;
-    top: 80px;
+    top: 66px;
     inset-inline-start: 0;
     width: 100%;
     background: var(--bg-surface);
@@ -1731,10 +1796,11 @@ textarea.form-control {
     display: flex;
   }
   .hero-title {
-    font-size: 2.2rem;
+    font-size: 2rem;
   }
   .products-grid {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
   .cart-item {
     grid-template-columns: 1fr;
@@ -1745,6 +1811,96 @@ textarea.form-control {
   }
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 0.85rem;
+  }
+  .hero {
+    padding: 2.25rem 0 3rem;
+  }
+  .hero-grid {
+    gap: 2rem;
+  }
+  .hero-title {
+    font-size: 1.85rem;
+    line-height: 1.25;
+  }
+  .hero-subtitle {
+    font-size: 0.96rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero-actions {
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .hero-actions .btn {
+    padding: 0.75rem 1.35rem;
+    font-size: 0.92rem;
+    width: 100%;
+    max-width: 280px;
+  }
+  .hero-stats {
+    gap: 1.25rem;
+    justify-content: center;
+    padding-top: 1.5rem;
+  }
+  .stat-item h4 {
+    font-size: 1.45rem;
+  }
+  .hero-card-glow {
+    width: 220px;
+    height: 220px;
+    max-width: 75vw;
+  }
+  .hero-image-wrapper {
+    padding: 1.75rem 1.25rem;
+  }
+  .floating-pill {
+    inset-inline-start: 0.65rem;
+    top: 0.65rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.76rem;
+  }
+  .products-section {
+    padding: 3.5rem 0;
+  }
+  .section-title {
+    font-size: 1.7rem;
+  }
+  .product-thumb-container {
+    min-height: 220px;
+    padding: 2rem 1rem 1rem;
+  }
+  .product-svg {
+    width: 170px;
+    height: 170px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-logo .brand-text {
+    font-size: 1rem;
+  }
+  .brand-logo .logo-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+  .nav-controls {
+    gap: 0.3rem;
+  }
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .lang-btn {
+    width: auto;
+    height: 34px;
+    padding: 0 0.5rem;
+    font-size: 0.74rem;
   }
 }
 
