@@ -1,0 +1,9 @@
+.netlify
+.netlify/
+node_modules/
+dist/
+.env
+.env.*
+database.db
+__pycache__/
+*.pyc

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>کووردۆ - پانێڵی بەڕێوەبەری گشتی (Executive Manager)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
+  <style>
+    /* Manager Layout Styles */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+      background: var(--bg-main);
+    }
+    .admin-sidebar {
+      background: var(--bg-surface);
+      border-inline-end: 1px solid var(--border-color);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .admin-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      transition: all var(--transition-fast);
+    }
+    .admin-nav-item:hover, .admin-nav-item.active {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--gold-400);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+    .admin-main {
+      padding: 2.5rem;
+      overflow-y: auto;
+    }
+    .system-toggle-card {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(18, 24, 38, 0.95));
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .switch-ui {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 32px;
+    }
+    .switch-ui input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider-ui {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 34px;
+      border: 1px solid var(--border-color);
+    }
+    .slider-ui:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider-ui {
+      background-color: #ef4444;
+    }
+    input:checked + .slider-ui:before {
+      transform: translateX(28px);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card-admin {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+    }
+    .stat-card-admin .num {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--gold-400);
+      margin-top: 0.5rem;
+      font-family: monospace;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    .admin-table th, .admin-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: start;
+      font-size: 0.88rem;
+    }
+    .admin-table th {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .badge-status {
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+    .badge-pending {
+      background: rgba(234, 179, 8, 0.15);
+      color: #eab308;
+      border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+    .badge-approved {
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .btn-activate {
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      border: 1px solid #22c55e;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.2s ease;
+    }
+    .btn-activate:hover {
+      background: #22c55e;
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+    .audio-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    @media (max-width: 900px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        padding: 1.25rem 1rem;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .admin-main {
+        padding: 1.25rem 1rem;
+      }
+      .stats-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      .system-toggle-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem 1rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      .stat-card-admin .num {
+        font-size: 1.8rem;
+      }
+      .order-modal {
+        padding: 1.25rem 1rem;
+        max-width: 96vw;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MANAGER LOGIN LOCK MODAL (If Not Logged In) -->
+  <div id="managerLoginModal" class="modal-backdrop" style="display:flex;">
+    <div class="order-modal" style="max-width:440px; text-align:start;">
+      <div style="text-align:center; margin-bottom:1.5rem;">
+        <div class="logo-icon" style="margin:0 auto 1rem; width:54px; height:54px; font-size:1.6rem; background:linear-gradient(135deg, #eab308, #ca8a04); color:#000;">👑</div>
+        <h2 style="font-size:1.6rem; font-weight:900;">چوونەژوورەوەی بەڕێوەبەری گشتی</h2>
+        <p style="color:var(--text-secondary); font-size:0.85rem;">دەسەڵاتی باڵا، دارایی، قازانج و داتابەیسی کۆردۆ</p>
+      </div>
+
+      <form onsubmit="handleManagerLogin(event)">
+        <div class="form-group">
+          <label class="form-label">ژمارەی مۆبایل یان ناسنامەی بەڕێوەبەر:</label>
+          <input type="text" id="managerAuthPhone" class="form-control" dir="ltr" required placeholder="0750...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">وشەی نهێنی تایبەتی بەڕێوەبەر:</label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="managerAuthPassword" class="form-control" required placeholder="••••••••" style="padding-inline-end:2.8rem;">
+            <button type="button" onclick="toggleManagerAuthPassword(this)" style="position:absolute; inset-inline-end:10px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.1rem; padding:0.3rem;" title="پیشاندان / شاردنەوە">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem; background:linear-gradient(135deg, #eab308, #ca8a04); border:none; color:#000; font-weight:800; cursor:pointer;">
+          چوونەژوورەوە بۆ پانێڵی بەڕێوەبەر 👑
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN MANAGER DASHBOARD LAYOUT -->
+  <div class="admin-layout" id="managerApp" style="display:none;">
+    
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div>
+        <a href="index.html" class="brand-logo" style="margin-bottom:2rem; display:flex;">
+          <div class="logo-icon" style="background:linear-gradient(135deg, #eab308, #ca8a04); color:#000;">👑</div>
+          <span class="brand-text">بەڕێوەبەری گشتی</span>
+        </a>
+
+        <div class="audio-indicator" style="margin-bottom:1.5rem;">
+          <span>🔔 دەنگی ئۆردەر: چالاکە</span>
+        </div>
+
+        <nav>
+          <div class="admin-nav-item active" onclick="switchManagerSection('dashboard', this)">
+            <span>📊</span> <span>داشبۆردی سەرەکی</span>
+          </div>
+          <div class="admin-nav-item" onclick="switchManagerSection('orders', this)">
+            <span>📦</span> <span>داواکارییە نوێیەکان</span>
+            <span id="navOrdersBadge" style="background:#ef4444; color:#fff; padding:0.15rem 0.5rem; border-radius:10px; font-size:0.75rem; margin-inline-start:auto; display:none;">0</span>
+          </div>
+          <div class="admin-nav-item" onclick="switchManagerSection('cancellations', this)">
+            <span>🛑</span> <span>پەشیمانبوونەوە لە بەرهەم</span>
+            <span id="navCancellationsBadge" style="background:#ef4444; color:#fff; padding:0.15rem 0.5rem; border-radius:10px; font-size:0.75rem; margin-inline-start:auto; display:none;">0</span>
+          </div>
+          <div class="admin-nav-item" onclick="switchManagerSection('products', this)">
+            <span>🏷️</span> <span>بەڕێوەبردنی بەرهەم و پۆلەکان</span>
+          </div>
+          <div class="admin-nav-item" onclick="switchManagerSection('database', this)">
+            <span>🗄️</span> <span>داتابەیسی SQL و دارایی</span>
+          </div>
+        </nav>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a href="index.html" class="btn btn-outline" style="width:100%; font-size:0.85rem; margin-bottom:0.75rem;">
+          🌐 بینینی ماڵپەڕ
+        </a>
+        <button type="button" class="btn btn-outline" style="width:100%; font-size:0.85rem; color:#ef4444; border-color:#ef4444;" onclick="logoutManager()">
+          دەرچوونی بەڕێوەبەر
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="admin-main">
+      
+      <!-- Top Header -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h1 style="font-size:1.8rem; font-weight:900;">بەخێربێیت، محەمەد (بەڕێوەبەری گشتی) 👑</h1>
+          <p style="color:var(--text-secondary); font-size:0.9rem;">دەسەڵاتی تەواو بەسەر سەرجەم بەشەکان، بەکارهێنەران، دارایی، قازانج و داتابەیس</p>
+        </div>
+        <div style="display:flex; gap:0.75rem; align-items:center;">
+          <button type="button" class="ctrl-btn theme-toggle-btn" id="themeToggle" title="گۆڕینی ڕەنگی تێم (5 ڕەنگ)" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); width:42px; height:42px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <span>🌙</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="openAddProductModal()">
+            ➕ زیادکردنی بەرهەمی نوێ
+          </button>
+        </div>
+      </div>
+
+      <!-- MAINTENANCE MODE SWITCH CARD -->
+      <div class="system-toggle-card">
+        <div>
+          <h3 style="font-size:1.3rem; font-weight:900; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.5rem;">
+            <span>⚠️</span> <span>ڕاگرتنی سیستەم (System Maintenance Mode)</span>
+          </h3>
+          <p style="color:var(--text-secondary); font-size:0.9rem; max-width:650px;" id="maintenanceStatusDesc">
+            ئەگەر ئەم دوگمەیە دابگریت، وێبسایتەکە بۆ هەموو کڕیاران دادەخرێت و پەیامی (سیستەم لەژێر گۆڕانکاریدایە) پیشاندەدرێت. لەم کاتەدا دەتوانیت بە دڵی خۆت بەرهەم یان پۆلەکان بسڕیتەوە.
+          </p>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <strong id="maintenanceStatusLabel" style="color:#22c55e;">سیستەم کراوەیە (چالاکە)</strong>
+          <label class="switch-ui">
+            <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenanceMode(this.checked)">
+            <span class="slider-ui"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SECTION 1: DASHBOARD OVERVIEW -->
+      <div id="sec-dashboard">
+        <div id="managerLiveNewOrderAlert" style="display:none;"></div>
+        <div class="stats-row">
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">کۆی داواکارییەکان</span>
+            <div class="num" id="statOrdersCount">0</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">کۆی داهات (داواکارییەکان)</span>
+            <div class="num" id="statRevenue">0 د.ع</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">قازانجی خەمڵێنراو (35%)</span>
+            <div class="num" id="statTopProfit" style="color:#22c55e;">0 د.ع</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">دۆخی داتابەیس</span>
+            <div class="num" style="color:#22c55e; font-size:1.35rem; margin-top:0.8rem;">SQLite Online ✓</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders Preview -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3 style="font-size:1.2rem; font-weight:800;">داواکارییە نوێیەکان (Live Orders)</h3>
+            <button type="button" class="btn btn-outline" style="padding:0.4rem 0.9rem; font-size:0.8rem;" onclick="switchManagerSection('orders')">
+              بینینی هەموو داواکارییەکان ←
+            </button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>کۆد</th>
+                  <th>ناوی کڕیار</th>
+                  <th>مۆبایل</th>
+                  <th>شار و ناونیشان</th>
+                  <th>کۆی نرخ</th>
+                  <th>بەروار و کات</th>
+                  <th>دۆخ</th>
+                  <th>کردار</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: PRODUCTS & CATEGORIES MANAGER -->
+      <div id="sec-products" style="display:none;">
+        
+        <!-- Category Management Card -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400);">🏷️ بەڕێوەبردنی پۆلەکان (Categories)</h3>
+              <p style="color:var(--text-secondary); font-size:0.85rem;">پۆلی نوێ دروست بکە، یان پۆلی کۆن بسڕەوە (تەنها لە کاتی ناچالاکی سیستەم):</p>
+            </div>
+            
+            <form onsubmit="handleAddNewCategory(event)" style="display:flex; gap:0.5rem; align-items:center;">
+              <input type="text" id="newCategoryNameKu" class="form-control" placeholder="ناوی پۆلی نوێ (نموونە: کڵاو)..." style="width:220px;" required>
+              <button type="submit" class="btn btn-primary" style="padding:0.6rem 1rem; font-size:0.85rem; white-space:nowrap;">
+                ➕ زیادکردنی پۆل
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Categories List -->
+          <div id="managerCategoriesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:0.75rem; margin-top:1rem;">
+            <!-- Populated by manager.js -->
+          </div>
+        </div>
+
+        <!-- Products Management Card -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 style="font-size:1.3rem; font-weight:800;">بەڕێوەبردن، داشکاندن و چالاککردنی نرخ</h3>
+              <p style="color:var(--text-secondary); font-size:0.85rem;">
+                دوای دەستکاری نرخ یان داشکان، کلیک لەسەر دوگمەی (چالاک کردن) بکە.<br>
+                <span style="color:#ef4444; font-weight:700;">⚠️ سڕینەوەی بەرهەم یان پۆل تەنها لە کاتێکدا دەکرێت کە سیستەم لەژێر گۆڕانکاریدا بێت.</span>
+              </p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-primary" onclick="openAddProductModal()">
+                ➕ بەرهەمی نوێ بە وێنە و ڕەنگەوە
+              </button>
+              <button type="button" class="btn btn-outline" style="border-color:#f59e0b; color:#f59e0b; font-size:0.8rem; padding:0.5rem 0.8rem;" onclick="syncProductsToStorage()" title="ئەگەر بەرهەمەکان هنووکەیە لای کڕیار دەرکەوتن، ئەم دوگمەیە بکە">
+                🔄 هاوکارکردنی داتا
+              </button>
+            </div>
+          </div>
+
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>وێنە</th>
+                <th>ناوی بەرهەم</th>
+                <th>پۆل</th>
+                <th>نرخ (د.ع)</th>
+                <th>ڕێژەی داشکان (%)</th>
+                <th>ڕەنگەکان و وێنەی ڕەنگ</th>
+                <th>چالاککردنی نرخ و داشکان</th>
+                <th>دەستکاری و سڕینەوە</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <!-- Populated by manager.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 3: ORDERS FULL LIST -->
+      <div id="sec-orders" style="display:none;">
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+            <div>
+              <h3 style="font-size:1.3rem; font-weight:800;">سەرجەم داواکارییە تۆمارکراوەکان</h3>
+              <p style="color:var(--text-secondary); font-size:0.85rem;">دەتوانیت هەر داواکارییەک قبووڵ بکەیت یان ڕەفز/ڕەت بکەیتەوە.</p>
+            </div>
+          </div>
+          <div id="fullOrdersListContainer">
+            <!-- Populated by manager.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: CANCELLATIONS & RETURNS -->
+      <div id="sec-cancellations" style="display:none;">
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 style="font-size:1.3rem; font-weight:800; color:#ef4444; display:flex; align-items:center; gap:0.5rem;">
+                <span>🛑</span> <span>داواکارییەکانی پەشیمانبوونەوە لە بەرهەم (Cancellation Requests)</span>
+              </h3>
+              <p style="color:var(--text-secondary); font-size:0.85rem;">
+                تەواوی ئەو داواکارییانەی کڕیاران لە ماوەی ٨ کاژمێردا پێشکەشیان کردووە بۆ پەشیمانبوونەوە لە کڕین. دەسەڵاتی تەواوت هەیە بۆ ڕەتکردنەوەی ئۆردەرەکە.
+              </p>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>کۆدی داواکاری</th>
+                  <th>ناوی کڕیار</th>
+                  <th>ژمارەی مۆبایل</th>
+                  <th>ناوی بەرهەم</th>
+                  <th>هۆکاری پەشیمانبوونەوە</th>
+                  <th>بەروار و کات</th>
+                  <th>دۆخ</th>
+                  <th>کردارەکانی بەڕێوەبەر</th>
+                </tr>
+              </thead>
+              <tbody id="cancellationsTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: FULL SQL DATABASE & FINANCIALS INSPECTOR (MANAGER EXCLUSIVE) -->
+      <div id="sec-database" style="display:none;">
+        <!-- Top Financial KPI Summary -->
+        <div class="stats-row" style="margin-bottom:2rem;">
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">کۆی بەکارهێنەرانی تۆمارکراو</span>
+            <div class="num" id="dbTotalUsersCount">0</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">کۆی پارەی فرۆشراو (داهات)</span>
+            <div class="num" id="dbTotalRevenue">0 د.ع</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">خەمڵاندنی قازانجی پوخت (35%)</span>
+            <div class="num" id="dbTotalProfit" style="color:#22c55e;">0 د.ع</div>
+          </div>
+          <div class="stat-card-admin">
+            <span style="color:var(--text-muted); font-size:0.85rem; font-weight:700;">پاراستنی سایبەر (Cybersecurity)</span>
+            <div class="num" style="font-size:1.15rem; color:#22c55e;">پارێزراو ✓ (WAF + SQL)</div>
+          </div>
+        </div>
+
+        <!-- Interactive CRUD Studio -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem; box-shadow:var(--card-shadow);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+            <div>
+              <h3 style="font-size:1.3rem; font-weight:900; color:var(--gold-400); display:flex; align-items:center; gap:0.5rem;">
+                <span>🗄️</span> <span>کۆنترۆڵی خشتەکانی داتابەیس (Interactive Database CRUD Studio)</span>
+              </h3>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.25rem;">
+                دەتوانیت هەر دێڕێک زیاد بکەیت (Create)، بیبینیت (Read)، دەستکاری بکەیت (Update)، یان بیسڕیتەوە (Delete).
+              </p>
+            </div>
+
+            <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+              <select id="dbCrudTableSelect" class="form-control" style="width:auto; font-weight:800; background:var(--bg-surface); padding:0.55rem 1rem;" onchange="changeCrudTable(this.value)">
+                <option value="products">خشتەی بەرهەمەکان (products)</option>
+                <option value="orders">خشتەی داواکارییەکان (orders)</option>
+                <option value="users">خشتەی بەکارهێنەران (users)</option>
+                <option value="order_cancellations">خشتەی پەشیمانبوونەوە (order_cancellations)</option>
+                <option value="order_items">خشتەی بڕگەی داواکاری (order_items)</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="openCreateCrudRowModal()" style="padding:0.55rem 1rem; font-size:0.85rem; font-weight:800;">
+                ➕ زیادکردنی تۆماری نوێ (Insert Row)
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+            <input type="text" id="dbCrudSearchInput" class="form-control" placeholder="گەڕان لەناو تۆمارەکانی ئەم خشتەیە..." oninput="filterCrudTable(this.value)">
+            <button type="button" class="btn btn-secondary" onclick="reloadCurrentCrudTable()" style="white-space:nowrap; padding:0.55rem 1rem; font-size:0.85rem;">
+              نوێکردنەوە 🔄
+            </button>
+          </div>
+
+          <!-- CRUD Data Table Container -->
+          <div style="overflow-x:auto; border:1px solid var(--border-color); border-radius:var(--radius-md);" id="dbCrudTableContainer">
+            <div style="text-align:center; padding:2rem; color:var(--text-secondary);">لە بارکردنی داتابەیسدایە...</div>
+          </div>
+        </div>
+
+        <!-- 1. Registered Users Table in Database -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem;">
+            <span>👥</span> <span>خشتەی بەکارهێنەرانی تۆمارکراو لە داتابەیس (Users Table)</span>
+          </h3>
+          <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1rem;">
+            تەواوی ئەو کەسانەی لە ماڵپەڕەکە خۆیان تۆمارکردووە بە ناو، مۆبایل، ئیمەیڵ، ڕۆڵ و بەروار:
+          </p>
+
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ئایدی</th>
+                <th>ناوی بەکارهێنەر</th>
+                <th>ئیمەیڵ</th>
+                <th>وشەی نهێنی (Password) 🔑</th>
+                <th>ڕۆڵ (Role)</th>
+                <th>بەرواری تۆماربوون</th>
+              </tr>
+            </thead>
+            <tbody id="dbUsersTableBody">
+              <!-- Populated by manager.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. Detailed Orders Table with Profit & Date -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem;">
+            <span>💰</span> <span>خشتەی داواکارییەکان، نرخ، بەروار و قازانج (Orders Financials Table)</span>
+          </h3>
+          <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1rem;">
+            وردەکاری هەموو کڕینەکان بە داهات و خەمڵاندنی قازانجی دیاریکراو (35٪):
+          </p>
+
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>کۆدی داواکاری</th>
+                <th>ناوی کڕیار</th>
+                <th>مۆبایل</th>
+                <th>بەروار و کات</th>
+                <th>کۆی نرخ (د.ع)</th>
+                <th>قازانجی خەمڵێنراو</th>
+                <th>دۆخ</th>
+              </tr>
+            </thead>
+            <tbody id="dbOrdersTableBody">
+              <!-- Populated by manager.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SQL Schema Status -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+          <h4 style="font-size:1.1rem; font-weight:800; margin-bottom:1rem;">خشتەکانی فایلی schema.sql لەناو database.db</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:1rem;" id="dbTablesGrid">
+            <!-- Populated by manager.js -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT PRODUCT MODAL (Scrollable & Visible Submit Button) -->
+  <div id="productModal" class="modal-backdrop">
+    <div class="order-modal" style="max-width:580px; max-height:88vh; overflow-y:auto; text-align:start; position:relative;">
+      <h3 style="font-size:1.3rem; font-weight:900; margin-bottom:1.5rem; color:var(--gold-400);" id="modalProductTitle">
+        زیادکردنی بەرهەمی نوێ
+      </h3>
+
+      <form onsubmit="handleSaveProduct(event)">
+        <div class="form-group">
+          <label class="form-label">ناوی بەرهەم (بە کوردی):</label>
+          <input type="text" id="prodNameKu" class="form-control" required placeholder="بۆ نموونە: چاکەتی زستانەی کۆردۆ">
+        </div>
+
+        <!-- Real Image Upload / URL -->
+        <div class="form-group">
+          <label class="form-label">وێنەی سەرەکی بەرهەم (وێنەی ڕاستەقینە - JPG / PNG / WebP):</label>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" id="prodImageUrl" class="form-control" placeholder="ناونیشانی وێنە (URL) یان وێنە هەڵبژێرە...">
+            <label class="btn btn-outline" style="white-space:nowrap; cursor:pointer; padding:0.75rem 1rem;">
+              📁 هەڵبژاردن
+              <input type="file" id="prodImageFile" accept="image/*" style="display:none;" onchange="handleMainImageUpload(this)">
+            </label>
+          </div>
+          <div id="mainImagePreviewContainer" style="margin-top:0.5rem; display:none;">
+            <img id="mainImagePreview" src="" alt="Preview" style="max-height:90px; border-radius:8px; border:1px solid var(--border-color); object-fit:contain;">
+          </div>
+        </div>
+
+        <!-- Additional Gallery Images (Feature 4) -->
+        <div class="form-group">
+          <label class="form-label">وێنە زیاترەکانی بەرهەم (گالەری و گۆشە جیاوازەکان - Multiple Gallery Images):</label>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <label class="btn btn-outline" style="cursor:pointer; padding:0.65rem 1rem; font-size:0.85rem; width:100%; text-align:center;">
+              📸 هەڵبژاردنی چەند وێنەیەک بەیەکەوە بۆ گالەری بەرهەم
+              <input type="file" id="prodGalleryFiles" multiple accept="image/*" style="display:none;" onchange="handleGalleryImagesUpload(this)">
+            </label>
+          </div>
+          <div id="galleryPreviewsContainer" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.6rem;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Custom Colors & Color-Specific Images -->
+        <div class="form-group" style="background:var(--bg-surface); padding:1rem; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+          <label class="form-label" style="color:var(--gold-400); font-weight:800;">
+            🎨 زیادکردنی ڕەنگەکان و دانانی وێنەی تایبەت بە هەر ڕەنگێک:
+          </label>
+          <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+            دەتوانیت هەر ڕەنگێک بنووسیت و وێنەی تایبەت بەو ڕەنگەی بۆ دابنێیت، کاتێک کڕیار کلیکی لێدەکات وێنەکە دەگۆڕێت بۆ ئەو ڕەنگە:
+          </p>
+
+          <div style="display:grid; grid-template-columns:1fr 90px 42px auto; gap:0.4rem; align-items:center; margin-bottom:0.5rem;">
+            <input type="text" id="newColorName" class="form-control" placeholder="ناوی ڕەنگ (ڕەش، سوور...)">
+            <input type="text" id="newColorHexCode" class="form-control" placeholder="#18181B" dir="ltr" style="font-family:monospace; font-weight:700; text-transform:uppercase; padding:0.45rem 0.5rem; font-size:0.8rem;" oninput="handleHexCodeInput(this.value)" title="کۆدی ڕەنگ بە هێکس (بۆ نموونە: #FF0000)">
+            <input type="color" id="newColorHex" value="#18181b" style="width:40px; height:38px; border:none; border-radius:8px; cursor:pointer; background:transparent;" oninput="handleColorPickerChange(this.value)" title="هەڵبژاردنی ڕەنگ">
+            <label class="btn btn-outline" style="cursor:pointer; padding:0.5rem 0.7rem; font-size:0.8rem; white-space:nowrap;" title="وێنەی تایبەت بەم ڕەنگە">
+              📷 وێنە
+              <input type="file" id="newColorImageFile" accept="image/*" style="display:none;" onchange="handleColorImageFile(this)">
+            </label>
+          </div>
+
+          <div id="newColorImagePreviewText" style="font-size:0.75rem; color:#22c55e; margin-bottom:0.5rem; display:none;">
+            ✓ وێنەی ئەم ڕەنگە هەڵبژێردرا
+          </div>
+
+          <button type="button" class="btn btn-outline" style="width:100%; font-size:0.85rem;" onclick="addNewColorItem()">
+            ➕ ئەم ڕەنگە زیاد بکە بۆ بەرهەمەکە
+          </button>
+
+          <!-- List of Added Colors -->
+          <div id="addedColorsList" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem;">
+            <!-- Rendered by manager.js -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">پۆلی بەرهەم (Category):</label>
+          <select id="prodCategory" class="form-control">
+            <!-- Dynamically populated with all categories -->
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">نرخی بەرهەم (بە دینار):</label>
+            <input type="number" id="prodPrice" class="form-control" required placeholder="بۆ نموونە: 45000">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ڕێژەی داشکان (Discount %):</label>
+            <input type="number" id="prodDiscount" class="form-control" min="0" max="90" value="0" placeholder="بۆ نموونە: 20">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">وەسفی کورتی بەرهەم:</label>
+          <textarea id="prodDesc" class="form-control" rows="2" placeholder="وەسفی کوالێتی و قوماش..."></textarea>
+        </div>
+
+        <!-- Sticky visible submit action bar -->
+        <div class="modal-actions-sticky">
+          <button type="button" class="btn btn-outline" onclick="closeProductModal()">پەشیمانبوونەوە</button>
+          <button type="submit" class="btn btn-primary" style="font-weight:800; padding:0.75rem 1.8rem; background:linear-gradient(135deg, #eab308, #ca8a04); border:none; color:#000;">
+            پاشەکەوتکردن لە داتابەیس ✓
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DATABASE CRUD ROW MODAL -->
+  <div id="dbCrudRowModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(6px); z-index:99999; align-items:center; justify-content:center; padding:1rem;">
+    <div class="order-modal" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:2rem; max-width:550px; width:100%; max-height:88vh; overflow-y:auto; position:relative; box-shadow:var(--card-shadow); text-align:start;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h3 style="font-size:1.25rem; font-weight:900; color:var(--gold-400); display:flex; align-items:center; gap:0.5rem;" id="dbCrudModalTitle">
+          <span>📝</span> <span>دەستکاریکردنی تۆماری داتابەیس</span>
+        </h3>
+        <button type="button" onclick="closeCrudRowModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+
+      <form id="dbCrudRowForm" onsubmit="handleSaveCrudRow(event)">
+        <input type="hidden" id="crudRowId">
+        <input type="hidden" id="crudTableName">
+        
+        <div id="dbCrudFormFields">
+          <!-- Dynamically generated based on table schema -->
+        </div>
+
+        <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeCrudRowModal()">پەشیمانبوونەوە</button>
+          <button type="submit" class="btn btn-primary" style="flex:2; font-weight:800; background:linear-gradient(135deg, #eab308, #ca8a04); border:none; color:#000;">
+            پاشەکەوتکردن لە داتابەیس ✓
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/db_crud.js"></script>
+  <script src="js/product_editor.js"></script>
+  <script src="js/manager.js"></script>
+</body>
+</html>

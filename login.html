@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KORDO Brand | چوونەژوورەوە و خۆتۆمارکردن</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-page {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+      background: radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: var(--card-shadow);
+      position: relative;
+    }
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.8rem;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      background: transparent;
+      transition: color var(--transition-fast);
+    }
+    .auth-tab.active {
+      color: var(--gold-400);
+    }
+    .auth-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold-400);
+      border-radius: 3px;
+    }
+    .auth-footer-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .auth-footer-link a {
+      color: var(--gold-400);
+      font-weight: 700;
+    }
+    /* Simulated SMS Notification Popup */
+    .sms-simulation-box {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px dashed #22c55e;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin: 1.25rem 0;
+      text-align: center;
+      animation: slideInUp 0.3s ease-out;
+    }
+    .sms-code-display {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #22c55e;
+      margin: 0.5rem 0;
+      font-family: monospace;
+    }
+    .otp-inputs {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      direction: ltr;
+      margin: 1.5rem 0;
+    }
+    .otp-input {
+      width: 48px;
+      height: 54px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+    .otp-input:focus {
+      border-color: var(--gold-500);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-icon">K</div>
+        <span class="brand-text">کووردۆ</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.html" class="nav-link">سەرەکی</a>
+        <a href="products.html" class="nav-link">بەرهەمەکان</a>
+        <a href="cart.html" class="nav-link">سەبەتە</a>
+        <a href="about.html" class="nav-link">دەربارەی براند</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button type="button" class="ctrl-btn" id="themeToggle" title="Toggle Theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a href="cart.html" class="ctrl-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Auth Page -->
+  <main class="auth-page">
+    <div class="auth-card">
+      
+      <!-- Tabs (Login vs Register) -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">چوونەژوورەوە (Login)</button>
+        <button type="button" class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">خۆتۆمارکردن (Register)</button>
+      </div>
+
+      <!-- 1. LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">ئیمەیڵ:</label>
+          <input type="text" id="loginIdentifier" class="form-control" required placeholder="ئیمەیڵەکەت بنووسە...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">وشەی نهێنی (Password):</label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••" style="padding-inline-end:2.8rem;">
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" style="position:absolute; inset-inline-end:10px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.15rem; padding:0.3rem;" title="پیشاندان / شاردنەوەی وشەی نهێنی">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem;">
+          چوونەژوورەوە
+        </button>
+      </form>
+
+      <!-- 2. REGISTER FORM (Name, Email & Password ONLY) -->
+      <form id="registerForm" style="display:none;" onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">ناوی تەواو:</label>
+          <input type="text" id="regName" class="form-control" required placeholder="ناوی خۆت بنووسە...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ئیمەیڵ:</label>
+          <input type="email" id="regEmail" class="form-control" required placeholder="user@example.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">وشەی نهێنی (Password):</label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="regPassword" class="form-control" required placeholder="وشەی نهێنی دابنێ..." style="padding-inline-end:2.8rem;">
+            <button type="button" onclick="togglePasswordVisibility('regPassword', this)" style="position:absolute; inset-inline-end:10px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.15rem; padding:0.3rem;" title="پیشاندان / شاردنەوەی وشەی نهێنی">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem;">
+          خۆتۆمارکردن و دروستکردنی هەژمار ✓
+        </button>
+      </form>
+
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    function cleanPhone(val) {
+      if (!val) return "";
+      let normalized = String(val)
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+      let cleaned = normalized.replace(/[\s\-\+]/g, '');
+      if (cleaned.startsWith('964')) {
+        cleaned = '0' + cleaned.substring(3);
+      }
+      return cleaned;
+    }
+
+    function switchAuthTab(type) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+
+      if (type === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        tabLoginBtn.classList.add('active');
+        tabRegisterBtn.classList.remove('active');
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        tabLoginBtn.classList.remove('active');
+        tabRegisterBtn.classList.add('active');
+      }
+    }
+
+    // Handle Direct Login (Customer, Admin & Manager)
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const rawIdentifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const phoneClean = cleanPhone(rawIdentifier);
+
+      // 1. Secret Manager Direct Detection (07505319093 / Mhamad@#$9090)
+      const isManager = (phoneClean === '07505319093' || rawIdentifier.toLowerCase() === 'manager@kordobrand.com') && password === 'Mhamad@#$9090';
+      if (isManager) {
+        localStorage.setItem('kordo_manager_token', 'KORDO_MANAGER_SUPER_SECRET_TOKEN_2026');
+        setCurrentUser({ name: "بەڕێوەبەری گشتی", phone: "07505319093", role: "manager" });
+        showToast("بەخێربێیت بەڕێوەبەری گشتی! چوونەژوورەوە بۆ پانێڵی بەڕێوەبەر...", "👑");
+        setTimeout(() => { window.location.href = 'manager.html'; }, 700);
+        return;
+      }
+
+      // 2. Secret Admin Direct Detection (07505013736 / Mhamad@#$1010)
+      const isAdmin = (phoneClean === '07505013736' || rawIdentifier.toLowerCase() === 'admin@kordobrand.com') && password === 'Mhamad@#$1010';
+      if (isAdmin) {
+        localStorage.setItem('kordo_admin_token', 'KORDO_ADMIN_SUPER_SECRET_TOKEN_2024');
+        setCurrentUser({ name: "محەمەد ئادمین", phone: "07505013736", role: "admin" });
+        showToast("بەخێربێیت ئادمین محەمەد! چوونەژوورەوە بۆ پانێڵی ئادمین...", "🔐");
+        setTimeout(() => { window.location.href = 'admin.html'; }, 700);
+        return;
+      }
+
+      // 3. Customer Authentication via LocalStorage Registered Users
+      const registeredUsers = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+      const foundUser = registeredUsers.find(u => 
+        (u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase()) && 
+        u.password === password
+      );
+
+      if (foundUser) {
+        setCurrentUser(foundUser);
+        showToast(`بەخێربێیت ${foundUser.full_name || foundUser.name}! چوونەژوورەوە سەرکەوتوو بوو ✓`, "✓");
+        setTimeout(() => { window.location.href = 'index.html'; }, 700);
+        return;
+      }
+
+      // 4. Fallback check via Server API if running
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ identifier: rawIdentifier, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          setCurrentUser(data.user);
+          showToast(data.message, "✓");
+          setTimeout(() => { window.location.href = 'index.html'; }, 700);
+          return;
+        }
+      } catch (err) {}
+
+      alert("ئیمەیڵ یان وشەی نهێنی هەڵەیە! تکایە دووبارە دڵنیا بەرەوە یان خۆت تۆمار بکە.");
+    }
+
+    // Handle Quick Customer Registration (Name, Email, Password ONLY)
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (!fullName || !email || !password) {
+        alert("تکایە هەموو خانەکان پڕبکەرەوە!");
+        return;
+      }
+
+      let registeredUsers = (typeof readStorageJson === 'function') ? readStorageJson('kordo_registered_users', []) : [];
+      
+      // Check if email already exists
+      if (registeredUsers.some(u => u.email && u.email.toLowerCase() === email.toLowerCase())) {
+        alert("ئەم ئیمەیڵە پێشتر تۆمارکراوە! دەتوانیت ڕاستەوخۆ بچیتە ژوورەوە.");
+        switchAuthTab('login');
+        return;
+      }
+
+      const newUser = {
+        id: Date.now(),
+        full_name: fullName,
+        name: fullName,
+        email: email,
+        password: password,
+        phone: '',
+        role: 'customer',
+        is_verified: 1,
+        created_at: (typeof formatLocalTimestamp === 'function') ? formatLocalTimestamp(new Date()) : new Date().toLocaleString()
+      };
+
+      registeredUsers.push(newUser);
+      localStorage.setItem('kordo_registered_users', JSON.stringify(registeredUsers));
+
+      // Try sending to server database if available
+      try {
+        fetch('/api/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ fullName, email, password })
+        }).catch(() => {});
+      } catch(err) {}
+
+      // Log user in immediately
+      setCurrentUser(newUser);
+      showToast(`پیرۆزە ${fullName}! هەژمارەکەت بە سەرکەوتوویی دروستکرا 🎉`, "🎉");
+      setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+    }
+  </script>
+</body>
+</html>
