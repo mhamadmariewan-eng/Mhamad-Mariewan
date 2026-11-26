@@ -45,27 +45,33 @@ function updateNavAuthState() {
   if (user) {
     if (user.role === 'manager') {
       authContainer.innerHTML = `
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <a href="manager.html" class="btn btn-primary" style="padding:0.35rem 0.85rem; font-size:0.8rem; background:linear-gradient(135deg, #eab308, #ca8a04); border:none; color:#000; font-weight:800; border-radius:var(--radius-full);">
-            👑 پانێڵی بەڕێوەبەر
+        <div class="nav-auth-group">
+          <a href="manager.html" class="btn btn-primary nav-role-btn nav-role-manager" style="padding:0.35rem 0.85rem; font-size:0.8rem; background:linear-gradient(135deg, #eab308, #ca8a04); border:none; color:#000; font-weight:800; border-radius:var(--radius-full);">
+            <span class="nav-role-label-full">👑 پانێڵی بەڕێوەبەر</span>
+            <span class="nav-role-label-short">👑 بەڕێوەبەر</span>
           </a>
-          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
+          <button type="button" class="btn btn-outline nav-logout-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
         </div>
       `;
     } else if (user.role === 'admin') {
       authContainer.innerHTML = `
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <a href="admin.html" class="btn btn-outline" style="padding:0.35rem 0.85rem; font-size:0.8rem; border-color:var(--gold-400); color:var(--gold-400); font-weight:800; border-radius:var(--radius-full);">
-            🔐 پانێڵی ئادمین
+        <div class="nav-auth-group">
+          <a href="admin.html" class="btn btn-outline nav-role-btn nav-role-admin" style="padding:0.35rem 0.85rem; font-size:0.8rem; border-color:var(--gold-400); color:var(--gold-400); font-weight:800; border-radius:var(--radius-full);">
+            <span class="nav-role-label-full">🔐 پانێڵی ئادمین</span>
+            <span class="nav-role-label-short">🔐 ئادمین</span>
           </a>
-          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
+          <button type="button" class="btn btn-outline nav-logout-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
         </div>
       `;
     } else {
+      const displayName = user.name || user.full_name || 'بەکارهێنەر';
       authContainer.innerHTML = `
-        <div style="display:flex; align-items:center; gap:0.6rem;">
-          <span style="font-size:0.85rem; font-weight:700; color:var(--gold-400);">👤 ${user.name || user.full_name || 'بەکارهێنەر'}</span>
-          <button type="button" class="btn btn-outline" style="padding:0.3rem 0.8rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
+        <div class="nav-auth-group">
+          <span class="nav-user-pill" title="${displayName}">
+            <span aria-hidden="true">👤</span>
+            <span class="nav-user-name">${displayName}</span>
+          </span>
+          <button type="button" class="btn btn-outline nav-logout-btn" style="padding:0.3rem 0.8rem; font-size:0.75rem;" onclick="logoutUser()">دەرچوون</button>
         </div>
       `;
     }

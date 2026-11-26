@@ -309,6 +309,35 @@ button {
   gap: 1rem;
 }
 
+.nav-auth-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-role-label-short {
+  display: none;
+}
+
+.nav-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold-400);
+  white-space: nowrap;
+}
+
+.nav-user-name {
+  display: inline-block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 /* Control Buttons (Lang, Theme, Cart) */
 .ctrl-btn {
   background: var(--bg-surface);
@@ -1736,56 +1765,75 @@ textarea.form-control {
 
 @media (max-width: 768px) {
   .container {
-    padding: 0 1rem;
+    padding: 0 0.85rem;
   }
   .nav-container {
-    height: 66px;
-    gap: 0.5rem;
+    height: 58px;
+    gap: 0.35rem;
   }
   .brand-logo {
-    gap: 0.45rem;
-    font-size: 1.2rem;
+    gap: 0.4rem;
+    font-size: 1.05rem;
     flex-shrink: 0;
   }
   .brand-logo .logo-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 1.1rem;
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    border-radius: 9px;
   }
   .nav-controls {
-    gap: 0.45rem;
+    gap: 0.32rem;
     min-width: 0;
   }
   .ctrl-btn {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
   }
   .ctrl-btn svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
   .lang-btn {
     width: auto;
-    height: 36px;
-    padding: 0 0.65rem;
-    font-size: 0.78rem;
+    height: 32px;
+    padding: 0 0.52rem;
+    font-size: 0.74rem;
+    gap: 0.2rem;
+  }
+  .nav-auth-group {
+    gap: 0.28rem;
+  }
+  .nav-role-label-full {
+    display: none;
+  }
+  .nav-role-label-short {
+    display: inline;
+  }
+  .nav-user-pill {
+    font-size: 0.74rem;
+    gap: 0.2rem;
+  }
+  .nav-user-name {
+    max-width: 58px;
   }
   #navAuthContainer .btn {
-    padding: 0.28rem 0.55rem !important;
-    font-size: 0.72rem !important;
+    padding: 0.22rem 0.5rem !important;
+    font-size: 0.7rem !important;
     white-space: nowrap;
+    line-height: 1.3;
   }
   .nav-links {
     position: fixed;
-    top: 66px;
+    top: 58px;
     inset-inline-start: 0;
     width: 100%;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
     flex-direction: column;
-    padding: 2rem 1.5rem;
-    gap: 1.5rem;
+    padding: 1.75rem 1.25rem;
+    gap: 1.25rem;
     display: none;
     box-shadow: var(--nav-shadow);
   }
@@ -1816,25 +1864,25 @@ textarea.form-control {
 
 @media (max-width: 600px) {
   .container {
-    padding: 0 0.85rem;
+    padding: 0 0.75rem;
   }
   .hero {
-    padding: 2.25rem 0 3rem;
+    padding: 2rem 0 2.75rem;
   }
   .hero-grid {
-    gap: 2rem;
+    gap: 1.75rem;
   }
   .hero-title {
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     line-height: 1.25;
   }
   .hero-subtitle {
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     margin-bottom: 1.5rem;
   }
   .hero-actions {
     gap: 0.75rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
   }
   .hero-actions .btn {
     padding: 0.75rem 1.35rem;
@@ -1880,27 +1928,55 @@ textarea.form-control {
   }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 440px) {
+  .container {
+    padding: 0 0.65rem;
+  }
+  .nav-container {
+    height: 54px;
+    gap: 0.25rem;
+  }
+  .nav-links {
+    top: 54px;
+  }
+  .brand-logo {
+    gap: 0.32rem;
+  }
   .brand-logo .brand-text {
-    font-size: 1rem;
+    font-size: 0.92rem;
   }
   .brand-logo .logo-icon {
-    width: 32px;
-    height: 32px;
-    font-size: 0.95rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+    border-radius: 8px;
   }
   .nav-controls {
-    gap: 0.3rem;
+    gap: 0.24rem;
   }
   .ctrl-btn {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
+  }
+  .ctrl-btn svg {
+    width: 15px;
+    height: 15px;
   }
   .lang-btn {
     width: auto;
-    height: 34px;
-    padding: 0 0.5rem;
-    font-size: 0.74rem;
+    height: 30px;
+    padding: 0 0.42rem;
+    font-size: 0.68rem;
+  }
+  .nav-user-pill {
+    font-size: 0.68rem;
+  }
+  .nav-user-name {
+    max-width: 46px;
+  }
+  #navAuthContainer .btn {
+    padding: 0.18rem 0.42rem !important;
+    font-size: 0.66rem !important;
   }
 }
 
