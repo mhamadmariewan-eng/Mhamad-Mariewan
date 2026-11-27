@@ -114,6 +114,20 @@
             <h3 data-i18n="checkoutTitle">زانیاری و تەواوکردنی داواکاری</h3>
             <p class="sub" data-i18n="checkoutSubtitle">تکایە زانیارییەکان بە درووستی پڕبکەرەوە بۆ گەیاندنی خێرا</p>
 
+            <!-- Registration Required Gate (shown when guest is not signed in) -->
+            <div id="checkoutAuthGate" style="display:none; background:rgba(212, 175, 55, 0.08); border:1.5px solid var(--gold-500); border-radius:var(--radius-md); padding:1.5rem 1.25rem; text-align:center; margin-top:0.75rem;">
+              <div style="font-size:2.4rem; margin-bottom:0.65rem;">🔐</div>
+              <h4 id="checkoutGateTitle" style="font-size:1.1rem; font-weight:900; color:var(--gold-400); margin-bottom:0.5rem;">
+                سەرەتا خۆت تۆمار بکە بۆ ناردنی داواکاری
+              </h4>
+              <p id="checkoutGateDesc" style="font-size:0.88rem; color:var(--text-secondary); line-height:1.7; margin-bottom:1.25rem;">
+                بۆ ناردنی هەر داواکارییەک مەرجە هەژمارت هەبێت یان خۆت تۆمار بکەیت. کاڵاکانی سەبەتەکەت هەر پارێزراو دەمێننەوە!
+              </p>
+              <a href="login.html?tab=register&redirect=cart.html" id="checkoutGateBtn" class="btn btn-primary" style="width:100%; display:inline-flex; justify-content:center; align-items:center; gap:0.5rem; font-weight:800;">
+                <span>📝 خۆتۆمارکردن / چوونەژوورەوە</span>
+              </a>
+            </div>
+
             <form id="checkoutForm">
               <!-- Full Name -->
               <div class="form-group">

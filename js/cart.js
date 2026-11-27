@@ -331,23 +331,23 @@ function renderCart() {
     }
 
     return `
-      <div class="cart-item" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.25rem; margin-bottom:1rem; display:grid; grid-template-columns:90px 1fr auto; gap:1.25rem; align-items:center;">
-        <div class="cart-item-thumb" style="width:90px; height:90px; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+      <div class="cart-item">
+        <div class="cart-item-thumb">
           ${thumbHtml}
         </div>
 
         <div class="cart-item-info">
-          <h4 style="font-size:1.1rem; font-weight:800; margin-bottom:0.4rem; color:var(--text-primary);">${itemName}</h4>
-          <div class="cart-item-price" style="font-weight:700; color:var(--gold-400); margin-bottom:0.75rem;">
+          <h4 style="color:var(--text-primary);">${itemName}</h4>
+          <div class="cart-item-price">
             ${formatPrice(unitPrice)}
             ${discount > 0 ? `<span style="font-size:0.8rem; color:var(--text-muted); text-decoration:line-through; margin-inline-start:0.5rem;">${formatPrice(item.price)}</span>` : ''}
           </div>
 
-          <div class="cart-item-selectors" style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center;">
+          <div class="cart-item-selectors">
             <!-- Colors Selector Dropdown -->
-            <div style="display:flex; align-items:center; gap:0.4rem;">
+            <div class="cart-selector-item">
               <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${t.itemColor || 'ڕەنگ:'}</label>
-              <select class="cart-select form-control" style="padding:0.35rem 0.65rem; font-size:0.85rem; width:auto;" onchange="changeCartItemColor(${index}, this.value)">
+              <select class="cart-select form-control" onchange="changeCartItemColor(${index}, this.value)">
                 ${colorsList.map(c => {
                   const cName = (typeof c.name === 'object' && c.name) ? (c.name[lang] || c.name.ku || c.name.en || '') : (c.name || c.hex);
                   return `<option value="${c.hex}" ${c.hex === itemHex ? 'selected' : ''}>${cName}</option>`;
@@ -356,9 +356,9 @@ function renderCart() {
             </div>
 
             <!-- Sizes Selector Dropdown -->
-            <div style="display:flex; align-items:center; gap:0.4rem;">
+            <div class="cart-selector-item">
               <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${t.itemSize || 'قەبارە:'}</label>
-              <select class="cart-select form-control" style="padding:0.35rem 0.65rem; font-size:0.85rem; width:auto;" onchange="changeCartItemSize(${index}, this.value)">
+              <select class="cart-select form-control" onchange="changeCartItemSize(${index}, this.value)">
                 ${sizesList.map(s => `
                   <option value="${s}" ${s === item.size ? 'selected' : ''}>${s}</option>
                 `).join('')}
@@ -368,18 +368,18 @@ function renderCart() {
         </div>
 
         <!-- Quantity & Subtotal -->
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.75rem;">
-          <div class="qty-control" style="display:flex; align-items:center; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); overflow:hidden;">
-            <button type="button" class="qty-btn" style="padding:0.3rem 0.7rem; background:none; border:none; color:var(--text-primary); cursor:pointer; font-weight:800; font-size:1.1rem;" onclick="updateItemQuantity(${index}, -1)">−</button>
-            <span class="qty-value" style="padding:0 0.6rem; font-weight:800; color:var(--gold-400);">${item.quantity}</span>
-            <button type="button" class="qty-btn" style="padding:0.3rem 0.7rem; background:none; border:none; color:var(--text-primary); cursor:pointer; font-weight:800; font-size:1.1rem;" onclick="updateItemQuantity(${index}, 1)">+</button>
+        <div class="cart-item-actions">
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="updateItemQuantity(${index}, -1)">−</button>
+            <span class="qty-value">${item.quantity}</span>
+            <button type="button" class="qty-btn" onclick="updateItemQuantity(${index}, 1)">+</button>
           </div>
           
-          <div style="font-weight:900; color:var(--gold-400); font-size:1.1rem;">
+          <div class="cart-total-item-price" style="font-weight:900; color:var(--gold-400); font-size:1.08rem;">
             ${formatPrice(itemTotal)}
           </div>
 
-          <button type="button" class="remove-btn" style="background:none; border:none; color:#ef4444; cursor:pointer; padding:0.25rem;" onclick="removeFromCart(${index})" title="${t.remove || 'سڕینەوە'}">
+          <button type="button" class="remove-btn" onclick="removeFromCart(${index})" title="${t.remove || 'سڕینەوە'}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -389,6 +389,11 @@ function renderCart() {
       </div>
     `;
   }).join('');
+
+  // Enforce registration before showing checkout form
+  if (typeof updateCheckoutAuthGate === 'function') {
+    updateCheckoutAuthGate();
+  }
 
   // Update Summary Pricing
   const deliveryFee = 0; // Free delivery
@@ -455,12 +460,69 @@ window.copyPayPhone = function() {
 /* ==========================================================================
    CHECKOUT FORM & ORDER MODAL
    ========================================================================== */
+function getVerifiedCheckoutUser() {
+  const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+  if (!user) return null;
+  if (!user.email && !user.phone && !user.id) return null;
+  return user;
+}
+
+function updateCheckoutAuthGate() {
+  const gate = document.getElementById('checkoutAuthGate');
+  const form = document.getElementById('checkoutForm');
+  if (!gate || !form) return;
+
+  const user = getVerifiedCheckoutUser();
+  const lang = (typeof state !== 'undefined' && state.lang) ? state.lang : (localStorage.getItem('kurdo_lang') || 'ku');
+  const copy = {
+    ku: {
+      title: "سەرەتا خۆت تۆمار بکە بۆ ناردنی داواکاری",
+      desc: "بۆ ناردنی هەر داواکارییەک مەرجە هەژمارت هەبێت یان خۆت تۆمار بکەیت. کاڵاکانی سەبەتەکەت هەر پارێزراو دەمێننەوە!",
+      btn: "📝 خۆتۆمارکردن / چوونەژوورەوە"
+    },
+    ar: {
+      title: "سجّل حساباً أولاً لإتمام الطلب",
+      desc: "لإرسال أي طلب يجب تسجيل الدخول أو إنشاء حساب أولاً. ستبقى منتجات سلتك محفوظة!",
+      btn: "📝 إنشاء حساب / تسجيل الدخول"
+    },
+    en: {
+      title: "Please Register or Sign In to Order",
+      desc: "An account is required before placing any order. Your cart items will stay saved while you sign in.",
+      btn: "📝 Register / Sign In"
+    }
+  }[lang] || {
+    title: "سەرەتا خۆت تۆمار بکە بۆ ناردنی داواکاری",
+    desc: "بۆ ناردنی هەر داواکارییەک مەرجە هەژمارت هەبێت یان خۆت تۆمار بکەیت. کاڵاکانی سەبەتەکەت هەر پارێزراو دەمێننەوە!",
+    btn: "📝 خۆتۆمارکردن / چوونەژوورەوە"
+  };
+
+  const titleEl = document.getElementById('checkoutGateTitle');
+  const descEl = document.getElementById('checkoutGateDesc');
+  const btnEl = document.getElementById('checkoutGateBtn');
+  if (titleEl) titleEl.textContent = copy.title;
+  if (descEl) descEl.textContent = copy.desc;
+  if (btnEl) btnEl.textContent = copy.btn;
+
+  if (user) {
+    gate.style.display = 'none';
+    form.style.display = 'block';
+  } else {
+    gate.style.display = 'block';
+    form.style.display = 'none';
+  }
+}
+
 function initCheckoutForm() {
   const form = document.getElementById('checkoutForm');
   if (!form) return;
 
+  updateCheckoutAuthGate();
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'kordo_user') updateCheckoutAuthGate();
+  });
+
   // Auto-fill logged in user info if available
-  const currentUser = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+  const currentUser = getVerifiedCheckoutUser();
   if (currentUser) {
     const custName = document.getElementById('custName');
     const custPhone = document.getElementById('custPhone');
@@ -479,6 +541,13 @@ function initCheckoutForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    const activeUser = getVerifiedCheckoutUser();
+    if (!activeUser) {
+      alert("بۆ ناردنی داواکاری مەرجە سەرەتا خۆت تۆمار بکەیت یان بچیتە ژوورەوە!");
+      window.location.href = 'login.html?tab=register&redirect=cart.html';
+      return;
+    }
 
     const cart = getCart();
     if (cart.length === 0) {
@@ -537,11 +606,13 @@ function initCheckoutForm() {
       order_code: orderId,
       orderDate: dtParts.date,
       orderTime: dtParts.time,
+      user_id: activeUser.id || null,
+      account_phone: activeUser.phone || '',
       customer_name: name,
       name,
       customer_phone: phone,
       phone,
-      customer_email: (currentUser && currentUser.email) ? currentUser.email : '',
+      customer_email: activeUser.email || '',
       city,
       address,
       payment_method: payment,
@@ -555,22 +626,35 @@ function initCheckoutForm() {
       created_at: createdAtSql
     };
 
-    // 1. Register code locally & post order to Cloud Server API if available
-    if (typeof registerCustomerOrderCode === 'function') {
-      registerCustomerOrderCode(orderId);
-    }
+    // 1. Register code locally & post order to Cloud Server API (must succeed when server is online)
+    let serverRejected = false;
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(orderData)
       });
+      const resData = await res.json().catch(() => null);
       if (res.ok) {
-        const resData = await res.json();
         if (resData && resData.created_at) orderData.created_at = resData.created_at;
         if (resData && resData.order_id) orderData.id = resData.order_id;
+      } else {
+        serverRejected = true;
+        if (res.status === 401 || (resData && resData.requiresAuth)) {
+          alert((resData && resData.message) || "بۆ ناردنی داواکاری مەرجە سەرەتا خۆت تۆمار بکەیت!");
+          window.location.href = 'login.html?tab=register&redirect=cart.html';
+          return;
+        }
+        alert((resData && resData.message) || "هەڵە لە تۆمارکردنی داواکاری ڕوویدا!");
+        return;
       }
     } catch(err) {}
+
+    if (serverRejected) return;
+
+    if (typeof registerCustomerOrderCode === 'function') {
+      registerCustomerOrderCode(orderId);
+    }
 
     // 2. Save lightweight order copy to local storage for Admin and Manager panel (avoids Base64 quota overflow)
     try {

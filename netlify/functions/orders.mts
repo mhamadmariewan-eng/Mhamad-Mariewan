@@ -87,12 +87,39 @@ export default async (req: Request, context: Context) => {
     return jsonResponse({ success: true, orders });
   }
 
-  // Customer: create order atomically in Postgres transaction
+  // Customer: create order atomically in Postgres transaction (requires registered account)
   if (req.method === "POST" && path === "/api/orders") {
     const body = await readJsonBody(req);
+    const accountEmail = String(body.customer_email || body.account_email || "").trim().toLowerCase();
+    const accountPhone = String(body.account_phone || "").trim();
+    const accountUserId = Number(body.user_id || 0);
+    const useNumericId = Number.isInteger(accountUserId) && accountUserId > 0 && accountUserId < 100000000000;
+
+    if (!accountEmail && !accountPhone && !useNumericId) {
+      return jsonResponse({
+        success: false,
+        requiresAuth: true,
+        message: "بۆ ناردنی داواکاری مەرجە سەرەتا خۆت تۆمار بکەیت یان بچیتە ژوورەوە!"
+      }, 401);
+    }
+
+    const verifiedUsers = useNumericId
+      ? await db.sql`SELECT id, email FROM users WHERE id = ${accountUserId} LIMIT 1`
+      : (accountEmail
+          ? await db.sql`SELECT id, email FROM users WHERE LOWER(email) = ${accountEmail} LIMIT 1`
+          : await db.sql`SELECT id, email FROM users WHERE phone = ${accountPhone} LIMIT 1`);
+
+    if (verifiedUsers.length === 0) {
+      return jsonResponse({
+        success: false,
+        requiresAuth: true,
+        message: "هەژمارەکەت تۆمارکراو نییە! تکایە سەرەتا خۆت تۆمار بکە بۆ ناردنی داواکاری."
+      }, 401);
+    }
+
     const name = String(body.customer_name || body.name || "").trim();
     const phone = String(body.customer_phone || body.phone || "").trim();
-    const email = String(body.customer_email || "").trim().toLowerCase();
+    const email = String(verifiedUsers[0].email || accountEmail).trim().toLowerCase();
     const city = String(body.city || "").trim();
     const address = String(body.address || "").trim();
     const payment = String(body.payment_method || body.payment || "Cash on Delivery");

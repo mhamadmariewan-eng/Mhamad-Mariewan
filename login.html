@@ -227,6 +227,17 @@
       return cleaned;
     }
 
+    function getSafeRedirectTarget(fallback = 'index.html') {
+      const target = (new URLSearchParams(window.location.search).get('redirect') || '').trim();
+      const allowed = ['index.html', 'products.html', 'cart.html', 'about.html', 'account.html'];
+      return allowed.includes(target) ? target : fallback;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab === 'register') switchAuthTab('register');
+    });
+
     function switchAuthTab(type) {
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
@@ -257,7 +268,7 @@
       const isManager = (phoneClean === '07505319093' || rawIdentifier.toLowerCase() === 'manager@kordobrand.com') && password === 'Mhamad@#$9090';
       if (isManager) {
         localStorage.setItem('kordo_manager_token', 'KORDO_MANAGER_SUPER_SECRET_TOKEN_2026');
-        setCurrentUser({ name: "بەڕێوەبەری گشتی", phone: "07505319093", role: "manager" });
+        setCurrentUser({ id: 2, name: "بەڕێوەبەری گشتی", email: "manager@kordobrand.com", phone: "07505319093", role: "manager" });
         showToast("بەخێربێیت بەڕێوەبەری گشتی! چوونەژوورەوە بۆ پانێڵی بەڕێوەبەر...", "👑");
         setTimeout(() => { window.location.href = 'manager.html'; }, 700);
         return;
@@ -267,7 +278,7 @@
       const isAdmin = (phoneClean === '07505013736' || rawIdentifier.toLowerCase() === 'admin@kordobrand.com') && password === 'Mhamad@#$1010';
       if (isAdmin) {
         localStorage.setItem('kordo_admin_token', 'KORDO_ADMIN_SUPER_SECRET_TOKEN_2024');
-        setCurrentUser({ name: "محەمەد ئادمین", phone: "07505013736", role: "admin" });
+        setCurrentUser({ id: 1, name: "محەمەد ئادمین", email: "admin@kordobrand.com", phone: "07505013736", role: "admin" });
         showToast("بەخێربێیت ئادمین محەمەد! چوونەژوورەوە بۆ پانێڵی ئادمین...", "🔐");
         setTimeout(() => { window.location.href = 'admin.html'; }, 700);
         return;
@@ -295,7 +306,9 @@
             localStorage.setItem('kordo_registered_users', JSON.stringify(list));
           } catch (syncErr) {}
           showToast(data.message, "✓");
-          const targetPage = data.user.role === 'manager' ? 'manager.html' : (data.user.role === 'admin' ? 'admin.html' : 'index.html');
+          const targetPage = data.user.role === 'manager'
+            ? 'manager.html'
+            : (data.user.role === 'admin' ? 'admin.html' : getSafeRedirectTarget('index.html'));
           setTimeout(() => { window.location.href = targetPage; }, 700);
           return;
         }
@@ -319,7 +332,7 @@
         if (foundUser) {
           setCurrentUser(foundUser);
           showToast(`بەخێربێیت ${foundUser.full_name || foundUser.name}! چوونەژوورەوە سەرکەوتوو بوو ✓`, "✓");
-          setTimeout(() => { window.location.href = 'index.html'; }, 700);
+          setTimeout(() => { window.location.href = getSafeRedirectTarget('index.html'); }, 700);
           return;
         }
       }
@@ -389,7 +402,7 @@
       delete sessionUser.password;
       setCurrentUser(sessionUser);
       showToast(`پیرۆزە ${fullName}! هەژمارەکەت بە سەرکەوتوویی دروستکرا 🎉`, "🎉");
-      setTimeout(() => { window.location.href = 'index.html'; }, 800);
+      setTimeout(() => { window.location.href = getSafeRedirectTarget('index.html'); }, 800);
     }
   </script>
 </body>
