@@ -12,6 +12,9 @@
       display: grid;
       grid-template-columns: 280px 1fr;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       background: var(--bg-main);
     }
     .admin-sidebar {
@@ -21,6 +24,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-width: 0;
     }
     .admin-nav-item {
       display: flex;
@@ -42,6 +46,36 @@
     .admin-main {
       padding: 2.5rem;
       overflow-y: auto;
+      overflow-x: hidden;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .admin-main > div,
+    .admin-main > div > div {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .table-scroll-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+    }
+    .crud-toolbar-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    #dbCrudTableSelect {
+      max-width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
     }
     .system-toggle-card {
       background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(18, 24, 38, 0.95));
@@ -197,6 +231,27 @@
       }
     }
     @media (max-width: 600px) {
+      .admin-main {
+        padding: 1rem 0.75rem;
+      }
+      .admin-card-box {
+        padding: 1rem !important;
+      }
+      .admin-table {
+        min-width: 560px;
+      }
+      .admin-table th, .admin-table td {
+        padding: 0.65rem 0.55rem;
+        font-size: 0.8rem;
+      }
+      .crud-toolbar-controls {
+        width: 100%;
+      }
+      #dbCrudTableSelect,
+      .crud-toolbar-controls .btn {
+        width: 100% !important;
+        max-width: 100%;
+      }
       .stats-row {
         grid-template-columns: 1fr;
       }
@@ -358,7 +413,7 @@
             </button>
           </div>
 
-          <div style="overflow-x:auto;">
+          <div class="table-scroll-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
@@ -384,15 +439,15 @@
       <div id="sec-products" style="display:none;">
         
         <!-- Category Management Card -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
             <div>
               <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400);">🏷️ بەڕێوەبردنی پۆلەکان (Categories)</h3>
               <p style="color:var(--text-secondary); font-size:0.85rem;">پۆلی نوێ دروست بکە، یان پۆلی کۆن بسڕەوە (تەنها لە کاتی ناچالاکی سیستەم):</p>
             </div>
             
-            <form onsubmit="handleAddNewCategory(event)" style="display:flex; gap:0.5rem; align-items:center;">
-              <input type="text" id="newCategoryNameKu" class="form-control" placeholder="ناوی پۆلی نوێ (نموونە: کڵاو)..." style="width:220px;" required>
+            <form onsubmit="handleAddNewCategory(event)" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; width:100%; max-width:380px;">
+              <input type="text" id="newCategoryNameKu" class="form-control" placeholder="ناوی پۆلی نوێ (نموونە: کڵاو)..." style="flex:1 1 170px; min-width:0; max-width:100%;" required>
               <button type="submit" class="btn btn-primary" style="padding:0.6rem 1rem; font-size:0.85rem; white-space:nowrap;">
                 ➕ زیادکردنی پۆل
               </button>
@@ -400,13 +455,13 @@
           </div>
 
           <!-- Active Categories List -->
-          <div id="managerCategoriesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:0.75rem; margin-top:1rem;">
+          <div id="managerCategoriesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap:0.75rem; margin-top:1rem;">
             <!-- Populated by manager.js -->
           </div>
         </div>
 
         <!-- Products Management Card -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
             <div>
               <h3 style="font-size:1.3rem; font-weight:800;">بەڕێوەبردن، داشکاندن و چالاککردنی نرخ</h3>
@@ -425,23 +480,25 @@
             </div>
           </div>
 
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>وێنە</th>
-                <th>ناوی بەرهەم</th>
-                <th>پۆل</th>
-                <th>نرخ (د.ع)</th>
-                <th>ڕێژەی داشکان (%)</th>
-                <th>ڕەنگەکان و وێنەی ڕەنگ</th>
-                <th>چالاککردنی نرخ و داشکان</th>
-                <th>دەستکاری و سڕینەوە</th>
-              </tr>
-            </thead>
-            <tbody id="productsTableBody">
-              <!-- Populated by manager.js -->
-            </tbody>
-          </table>
+          <div class="table-scroll-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>وێنە</th>
+                  <th>ناوی بەرهەم</th>
+                  <th>پۆل</th>
+                  <th>نرخ (د.ع)</th>
+                  <th>ڕێژەی داشکان (%)</th>
+                  <th>ڕەنگەکان و وێنەی ڕەنگ</th>
+                  <th>چالاککردنی نرخ و داشکان</th>
+                  <th>دەستکاری و سڕینەوە</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -474,7 +531,7 @@
             </div>
           </div>
 
-          <div style="overflow-x:auto;">
+          <div class="table-scroll-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
@@ -519,10 +576,10 @@
         </div>
 
         <!-- Interactive CRUD Studio -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem; box-shadow:var(--card-shadow);">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem; box-shadow:var(--card-shadow);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
-            <div>
-              <h3 style="font-size:1.3rem; font-weight:900; color:var(--gold-400); display:flex; align-items:center; gap:0.5rem;">
+            <div style="max-width:100%; min-width:0;">
+              <h3 style="font-size:1.25rem; font-weight:900; color:var(--gold-400); display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <span>🗄️</span> <span>کۆنترۆڵی خشتەکانی داتابەیس (Interactive Database CRUD Studio)</span>
               </h3>
               <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.25rem;">
@@ -530,8 +587,8 @@
               </p>
             </div>
 
-            <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
-              <select id="dbCrudTableSelect" class="form-control" style="width:auto; font-weight:800; background:var(--bg-surface); padding:0.55rem 1rem;" onchange="changeCrudTable(this.value)">
+            <div class="crud-toolbar-controls">
+              <select id="dbCrudTableSelect" class="form-control" style="width:auto; font-weight:800; background:var(--bg-surface); padding:0.55rem 0.85rem;" onchange="changeCrudTable(this.value)">
                 <option value="products">خشتەی بەرهەمەکان (products)</option>
                 <option value="orders">خشتەی داواکارییەکان (orders)</option>
                 <option value="users">خشتەی بەکارهێنەران (users)</option>
@@ -545,70 +602,74 @@
           </div>
 
           <!-- Search & Filter Controls -->
-          <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
-            <input type="text" id="dbCrudSearchInput" class="form-control" placeholder="گەڕان لەناو تۆمارەکانی ئەم خشتەیە..." oninput="filterCrudTable(this.value)">
+          <div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <input type="text" id="dbCrudSearchInput" class="form-control" placeholder="گەڕان لەناو تۆمارەکانی ئەم خشتەیە..." style="flex:1 1 180px; min-width:0;" oninput="filterCrudTable(this.value)">
             <button type="button" class="btn btn-secondary" onclick="reloadCurrentCrudTable()" style="white-space:nowrap; padding:0.55rem 1rem; font-size:0.85rem;">
               نوێکردنەوە 🔄
             </button>
           </div>
 
           <!-- CRUD Data Table Container -->
-          <div style="overflow-x:auto; border:1px solid var(--border-color); border-radius:var(--radius-md);" id="dbCrudTableContainer">
+          <div class="table-scroll-wrap" style="border:1px solid var(--border-color); border-radius:var(--radius-md);" id="dbCrudTableContainer">
             <div style="text-align:center; padding:2rem; color:var(--text-secondary);">لە بارکردنی داتابەیسدایە...</div>
           </div>
         </div>
 
         <!-- 1. Registered Users Table in Database -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
-          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <span>👥</span> <span>خشتەی بەکارهێنەرانی تۆمارکراو لە داتابەیس (Users Table)</span>
           </h3>
           <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1rem;">
             تەواوی ئەو کەسانەی لە ماڵپەڕەکە خۆیان تۆمارکردووە بە ناو، مۆبایل، ئیمەیڵ، ڕۆڵ و بەروار:
           </p>
 
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>ئایدی</th>
-                <th>ناوی بەکارهێنەر</th>
-                <th>ئیمەیڵ</th>
-                <th>وشەی نهێنی (Password) 🔑</th>
-                <th>ڕۆڵ (Role)</th>
-                <th>بەرواری تۆماربوون</th>
-              </tr>
-            </thead>
-            <tbody id="dbUsersTableBody">
-              <!-- Populated by manager.js -->
-            </tbody>
-          </table>
+          <div class="table-scroll-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ئایدی</th>
+                  <th>ناوی بەکارهێنەر</th>
+                  <th>ئیمەیڵ</th>
+                  <th>وشەی نهێنی (Password) 🔑</th>
+                  <th>ڕۆڵ (Role)</th>
+                  <th>بەرواری تۆماربوون</th>
+                </tr>
+              </thead>
+              <tbody id="dbUsersTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- 2. Detailed Orders Table with Profit & Date -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
-          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+          <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400); margin-bottom:0.5rem; display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <span>💰</span> <span>خشتەی داواکارییەکان، نرخ، بەروار و قازانج (Orders Financials Table)</span>
           </h3>
           <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1rem;">
             وردەکاری هەموو کڕینەکان بە داهات و خەمڵاندنی قازانجی دیاریکراو (35٪):
           </p>
 
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>کۆدی داواکاری</th>
-                <th>ناوی کڕیار</th>
-                <th>مۆبایل</th>
-                <th>بەروار و کات</th>
-                <th>کۆی نرخ (د.ع)</th>
-                <th>قازانجی خەمڵێنراو</th>
-                <th>دۆخ</th>
-              </tr>
-            </thead>
-            <tbody id="dbOrdersTableBody">
-              <!-- Populated by manager.js -->
-            </tbody>
-          </table>
+          <div class="table-scroll-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>کۆدی داواکاری</th>
+                  <th>ناوی کڕیار</th>
+                  <th>مۆبایل</th>
+                  <th>بەروار و کات</th>
+                  <th>کۆی نرخ (د.ع)</th>
+                  <th>قازانجی خەمڵێنراو</th>
+                  <th>دۆخ</th>
+                </tr>
+              </thead>
+              <tbody id="dbOrdersTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- SQL Schema Status -->

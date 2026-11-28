@@ -12,6 +12,9 @@
       display: grid;
       grid-template-columns: 280px 1fr;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       background: var(--bg-main);
     }
     .admin-sidebar {
@@ -21,6 +24,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-width: 0;
     }
     .admin-nav-item {
       display: flex;
@@ -42,6 +46,24 @@
     .admin-main {
       padding: 2.5rem;
       overflow-y: auto;
+      overflow-x: hidden;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .admin-main > div,
+    .admin-main > div > div {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .table-scroll-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
     }
     .system-toggle-card {
       background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(18, 24, 38, 0.95));
@@ -197,6 +219,19 @@
       }
     }
     @media (max-width: 600px) {
+      .admin-main {
+        padding: 1rem 0.75rem;
+      }
+      .admin-card-box {
+        padding: 1rem !important;
+      }
+      .admin-table {
+        min-width: 560px;
+      }
+      .admin-table th, .admin-table td {
+        padding: 0.65rem 0.55rem;
+        font-size: 0.8rem;
+      }
       .stats-row {
         grid-template-columns: 1fr;
       }
@@ -355,7 +390,7 @@
             </button>
           </div>
 
-          <div style="overflow-x:auto;">
+          <div class="table-scroll-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
@@ -381,15 +416,15 @@
       <div id="sec-products" style="display:none;">
         
         <!-- Category Management Card -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; margin-bottom:2rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
             <div>
               <h3 style="font-size:1.2rem; font-weight:800; color:var(--gold-400);">🏷️ بەڕێوەبردنی پۆلەکان (Categories)</h3>
               <p style="color:var(--text-secondary); font-size:0.85rem;">پۆلی نوێ دروست بکە، یان پۆلی کۆن بسڕەوە (تەنها لە کاتی ناچالاکی سیستەم):</p>
             </div>
             
-            <form onsubmit="handleAddNewCategory(event)" style="display:flex; gap:0.5rem; align-items:center;">
-              <input type="text" id="newCategoryNameKu" class="form-control" placeholder="ناوی پۆلی نوێ (نموونە: کڵاو)..." style="width:220px;" required>
+            <form onsubmit="handleAddNewCategory(event)" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; width:100%; max-width:380px;">
+              <input type="text" id="newCategoryNameKu" class="form-control" placeholder="ناوی پۆلی نوێ (نموونە: کڵاو)..." style="flex:1 1 170px; min-width:0; max-width:100%;" required>
               <button type="submit" class="btn btn-primary" style="padding:0.6rem 1rem; font-size:0.85rem; white-space:nowrap;">
                 ➕ زیادکردنی پۆل
               </button>
@@ -397,13 +432,13 @@
           </div>
 
           <!-- Active Categories List -->
-          <div id="adminCategoriesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:0.75rem; margin-top:1rem;">
+          <div id="adminCategoriesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap:0.75rem; margin-top:1rem;">
             <!-- Populated by admin.js -->
           </div>
         </div>
 
         <!-- Products Management Card -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <div class="admin-card-box" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
             <div>
               <h3 style="font-size:1.3rem; font-weight:800;">بەڕێوەبردن، داشکاندن و چالاککردنی نرخ</h3>
@@ -422,23 +457,25 @@
             </div>
           </div>
 
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>وێنە</th>
-                <th>ناوی بەرهەم</th>
-                <th>پۆل</th>
-                <th>نرخ (د.ع)</th>
-                <th>ڕێژەی داشکان (%)</th>
-                <th>ڕەنگەکان و وێنەی ڕەنگ</th>
-                <th>چالاککردنی نرخ و داشکان</th>
-                <th>دەستکاری و سڕینەوە</th>
-              </tr>
-            </thead>
-            <tbody id="productsTableBody">
-              <!-- Populated by manager.js -->
-            </tbody>
-          </table>
+          <div class="table-scroll-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>وێنە</th>
+                  <th>ناوی بەرهەم</th>
+                  <th>پۆل</th>
+                  <th>نرخ (د.ع)</th>
+                  <th>ڕێژەی داشکان (%)</th>
+                  <th>ڕەنگەکان و وێنەی ڕەنگ</th>
+                  <th>چالاککردنی نرخ و داشکان</th>
+                  <th>دەستکاری و سڕینەوە</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Populated by manager.js -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -471,7 +508,7 @@
             </div>
           </div>
 
-          <div style="overflow-x:auto;">
+          <div class="table-scroll-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
